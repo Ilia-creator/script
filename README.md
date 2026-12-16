@@ -196,3 +196,4 @@ The default preset is Low on devices with less than 3 GB of RAM, and Medium othe
 
 - The scripts compile against the Unity 2021.3 engine reference assemblies and the 2021.1 editor reference assemblies. The game has **not been run** in the Unity editor or on a device yet, so expect tuning and bug fixes on first play: driving feel, police aggression, UI sizes.
 - Everything is original: the city, characters, brands, music and missions. Nothing is copied from an existing game.
+- The browser playtest's cars are free models from **KayKit City Builder Bits** by Kay Lousberg (kaylousberg.com), released under CC0 (public domain). The source files and licence are in `WebPlaytest/models/kaykit-cars/`. Everything else in the playtest is built in code.

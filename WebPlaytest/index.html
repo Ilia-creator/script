@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harbor Bay playtest</title>
-<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry a detailed pistol in a hip holster, reach down to grab it, raise it into a two-handed aim, and fire with recoil and a muzzle flash, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a minimap, wanted stars and mission markers. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
+<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry a detailed pistol in a hip holster, reach down to grab it, raise it into a two-handed aim, and fire with recoil and a muzzle flash, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;cursor:pointer}
 .hud{position:fixed;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-#mapwrap{top:12px;left:12px;width:170px}
-#mini{width:170px;height:170px;border-radius:14px;border:2px solid rgba(255,255,255,.5);display:block;background:#0f4f5f}
+#mapwrap{top:12px;left:12px;width:180px}
+#mini{width:180px;height:180px;border-radius:50%;display:block;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .bar{height:10px;border-radius:5px;background:rgba(0,0,0,.5);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--pink);transition:width .15s}
 #armor i{background:var(--cyan)}
@@ -77,7 +77,7 @@ body.incar .tb[data-m=foot]{display:none}
 .pb{display:block;width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:12px;background:#3a2266;color:#fff;font:700 17px Outfit;min-height:48px}
 .pb.main{background:var(--pink)}
 .small{font-size:14px;opacity:.85}
-@media(max-width:600px),(max-height:500px){#mini{width:112px;height:112px}#mapwrap{width:112px}#money{font-size:22px}#stars{font-size:18px}#info{font-size:12px}#obj{font-size:14px;bottom:auto;top:58px}#toasts{width:min(46vw,420px);font-size:13px}}
+@media(max-width:600px),(max-height:500px){#mini{width:124px;height:124px}#mapwrap{width:124px}#money{font-size:22px}#stars{font-size:18px}#info{font-size:12px}#obj{font-size:14px;bottom:auto;top:58px}#toasts{width:min(46vw,420px);font-size:13px}}
 @media(max-height:500px){.tb{width:58px;height:58px;font-size:11px}.tb.big{width:80px;height:80px;font-size:13px}#joybase{width:110px;height:110px;left:90px}
 .tb[data-b=fire],.tb[data-b=gas]{right:14px!important;bottom:62px!important}.tb[data-b=run],.tb[data-b=brake]{right:104px!important;bottom:12px!important}
 .tb[data-b=skill]{right:104px!important;bottom:88px!important}.tb[data-b=drift]{right:104px!important;bottom:88px!important}.tb[data-b=car]{right:14px!important;bottom:154px!important}
@@ -5816,24 +5816,102 @@ function down(t, spot, label) {
 }
 
 // ---------- map drawing ----------
-function drawMap(cv, cx, cz, mpp, route, big) {
-  const g = cv.getContext('2d'), W = cv.width, H = cv.height, S = (x, z) => [W / 2 + (x - cx) / mpp, H / 2 - (z - cz) / mpp];
-  g.fillStyle = '#0f4f5f'; g.fillRect(0, 0, W, H);
-  for (const s of shapes) {
-    const [a, b] = S(s.x0, s.z1); g.fillStyle = s.col; g.fillRect(a, b, (s.x1 - s.x0) / mpp, (s.z1 - s.z0) / mpp);
-    if (big && s.label) { g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 22px Outfit'; g.textAlign = 'center'; g.fillText(s.label, a + (s.x1 - s.x0) / mpp / 2, b + (s.z1 - s.z0) / mpp / 2); }
+// The city is painted once into a detailed top-down image. The minimap rotates and scrolls that
+// image around the player, who stays fixed in the centre, while the blips stay upright.
+const MAP = { x0: -LAND - 170, z0: -LAND - 140, x1: 330, z1: LAND + 170, ppm: 2.4 };
+let mapImg = null;
+function buildMapImage() {
+  const W = Math.ceil((MAP.x1 - MAP.x0) * MAP.ppm), H = Math.ceil((MAP.z1 - MAP.z0) * MAP.ppm), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), k = MAP.ppm, X = x => (x - MAP.x0) * k, Y = z => (MAP.z1 - z) * k;
+  const rect = (x0, z0, x1, z1, col, r = 0) => { g.fillStyle = col; g.beginPath(); if (r && g.roundRect) g.roundRect(X(x0), Y(z1), (x1 - x0) * k, (z1 - z0) * k, r * k); else g.rect(X(x0), Y(z1), (x1 - x0) * k, (z1 - z0) * k); g.fill(); };
+  // sea with depth shading, then land, beach, boardwalk
+  const sea = g.createLinearGradient(X(LAND), 0, W, 0); sea.addColorStop(0, '#2c7f96'); sea.addColorStop(1, '#174f68'); g.fillStyle = '#1e6580'; g.fillRect(0, 0, W, H); g.fillStyle = sea; g.fillRect(X(LAND), 0, W - X(LAND), H);
+  rect(-LAND - 150, -LAND, -LAND, LAND + 150, '#3d5743');                 // marsh
+  rect(-LAND, LAND, LAND, LAND + 150, '#4b4a55');                          // airport apron
+  for (let z = LAND + 30; z < LAND + 140; z += 40) rect(-LAND + 20, z, LAND - 20, z + 18, '#5d5c68');
+  rect(40, -330, LAND, -LAND, '#6f6f7a');                                  // port
+  rect(LAND, -LAND, 262, LAND, '#e9cf98');                                 // beach
+  // roads: the whole land square, with lane markings, then city blocks on top
+  rect(-LAND, -LAND, LAND, LAND, '#7d7a86');
+  g.setLineDash([3 * k, 3 * k]); g.strokeStyle = '#e8c650'; g.lineWidth = 0.35 * k;
+  for (let n = 0; n < N; n++) { const c = O + n * C; g.beginPath(); g.moveTo(X(-LAND), Y(c)); g.lineTo(X(LAND), Y(c)); g.moveTo(X(c), Y(-LAND)); g.lineTo(X(c), Y(LAND)); g.stroke(); }
+  g.setLineDash([]);
+  rect(210, -LAND, LAND, LAND, '#8f6a4b');                                 // boardwalk
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (let z = -LAND; z < LAND; z += 2.5) { g.beginPath(); g.moveTo(X(210), Y(z)); g.lineTo(X(LAND), Y(z)); g.stroke(); }
+  const BLOCK = { park: '#4f8f4c', lot: '#3b3a46', cinema: '#4a3d4c', police: '#3c4766', hospital: '#55585f', safe: '#4d3c4a', hotel: '#4a4250', city: '#403e4b' };
+  for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) {
+    const { x, z } = bc(i, j), h = BS / 2, t = types[i][j];
+    rect(x - h, z - h, x + h, z + h, '#a9a6b2', 2.5);                     // kerb / pavement
+    rect(x - h + 1.6, z - h + 1.6, x + h - 1.6, z + h - 1.6, BLOCK[t] || BLOCK.city, 1.5);
+    if (t === 'park') { g.fillStyle = '#6fb06a'; g.beginPath(); g.arc(X(x), Y(z), 18 * k, 0, TAU); g.fill(); g.fillStyle = '#27c6e0'; g.beginPath(); g.arc(X(x), Y(z), 4.2 * k, 0, TAU); g.fill(); }
+    if (t === 'lot') { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 0.25 * k; for (let s = -18; s <= 18; s += 4.5) { g.beginPath(); g.moveTo(X(x + s), Y(z + 4)); g.lineTo(X(x + s), Y(z + 12)); g.stroke(); } }
   }
-  if (route) { g.strokeStyle = '#c05cff'; g.lineWidth = big ? 6 : 7; g.lineJoin = 'round'; g.beginPath(); route.forEach((p, i) => { const [x, y] = S(p.x, p.z); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-  const dot = (x, z, col, r, edge) => { let [a, b] = S(x, z); if (edge) { a = clamp(a, r, W - r); b = clamp(b, r, H - r); } g.fillStyle = '#000'; g.beginPath(); g.arc(a, b, r + 2, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(a, b, r, 0, TAU); g.fill(); };
+  // palms as small dots
+  g.fillStyle = '#2f6e33'; for (const p of palms) { g.beginPath(); g.arc(X(p.x), Y(p.z), 1.6 * k, 0, TAU); g.fill(); }
+  // buildings: drop shadow, body shaded by height, light rim on the lit edge
+  const base = bldg.filter(b => !b.y0);
+  for (const b of base) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X(b.x - b.w / 2) + 1.4 * k, Y(b.z + b.d / 2) + 1.4 * k, b.w * k, b.d * k); }
+  for (const b of base) {
+    const t = clamp(b.h / 90, 0, 1), l = 34 + t * 26, x = X(b.x - b.w / 2), y = Y(b.z + b.d / 2), w = b.w * k, d = b.d * k;
+    g.fillStyle = `hsl(250, 9%, ${l}%)`; g.fillRect(x, y, w, d);
+    g.fillStyle = `hsl(250, 12%, ${l + 12}%)`; g.fillRect(x, y, w, 0.6 * k); g.fillRect(x, y, 0.6 * k, d);
+    g.strokeStyle = 'rgba(10,8,18,.55)'; g.lineWidth = 0.35 * k; g.strokeRect(x, y, w, d);
+    const top = bldg.find(o => o.y0 && o.x === b.x && o.z === b.z);                // setback tower drawn as an inner roof
+    if (top) { g.fillStyle = `hsl(250, 10%, ${l + 8}%)`; g.fillRect(X(b.x - top.w / 2), Y(b.z + top.d / 2), top.w * k, top.d * k); }
+  }
+  for (const c of containers) if (c[1] < 2) { g.fillStyle = '#' + new THREE.Color().setHex(c[3]).convertLinearToSRGB().getHexString(); g.fillRect(X(c[0] - 6), Y(c[2] + 1.3), 12 * k, 2.6 * k); }
+  // district labels
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${9 * k}px Outfit, sans-serif`; g.fillStyle = 'rgba(255,255,255,.55)';
+  for (const [t, x, z, r] of [['SUNSET BEACH', 248, 120, 1]]) { g.save(); g.translate(X(x), Y(z)); g.rotate(r * Math.PI / 2); g.fillText(t, 0, 0); g.restore(); }
+  return cv;
+}
+// upright icon glyphs for landmarks
+function glyph(g, kind, x, y, r) {
+  const col = { police: '#3d6bff', hospital: '#ff3b4d', cinema: '#ffb020', safe: '#43d16b', shop: '#c05cff' }[kind];
+  g.fillStyle = '#0b0a12'; g.beginPath(); g.arc(x, y, r + 2, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = r * 0.22; const s = r * 0.5;
+  if (kind === 'hospital') { g.fillRect(x - s * 0.3, y - s, s * 0.6, s * 2); g.fillRect(x - s, y - s * 0.3, s * 2, s * 0.6); }
+  else if (kind === 'police') { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y - s * 0.55); g.lineTo(x + s * 0.7, y + s * 0.5); g.lineTo(x, y + s); g.lineTo(x - s * 0.7, y + s * 0.5); g.lineTo(x - s, y - s * 0.55); g.closePath(); g.fill(); }
+  else if (kind === 'cinema') { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, rr = i % 2 ? s * 0.45 : s; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  else if (kind === 'safe') { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x + s * 0.65, y); g.lineTo(x + s * 0.65, y + s * 0.8); g.lineTo(x - s * 0.65, y + s * 0.8); g.lineTo(x - s * 0.65, y); g.lineTo(x - s, y); g.closePath(); g.fill(); }
+}
+const LANDMARKS = (() => { const out = []; for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) { const t = types[i][j]; if (/police|hospital|cinema|safe/.test(t)) out.push({ kind: t, ...bc(i, j) }); } return out; })();
+let mapZoom = 1;
+function drawMap(cv, cx, cz, mpp, route, big) {
+  if (!mapImg) mapImg = buildMapImage();
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, rot = big ? 0 : -G.camYaw, cs = Math.cos(rot), sn = Math.sin(rot);
+  // world -> screen: scroll so (cx, cz) is the centre, then rotate so the camera looks up the screen
+  const CY = big ? H / 2 : H * 0.6, S = (x, z) => { const dx = (x - cx) / mpp, dy = -(z - cz) / mpp; return [W / 2 + dx * cs - dy * sn, CY + dx * sn + dy * cs]; };
+  g.save(); g.clearRect(0, 0, W, H);
+  if (!big) { g.beginPath(); g.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); g.clip(); }
+  g.fillStyle = '#1e6580'; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, CY); g.rotate(rot); const sc = 1 / (mpp * MAP.ppm);
+  g.scale(sc, sc); g.imageSmoothingEnabled = true; g.drawImage(mapImg, -(cx - MAP.x0) * MAP.ppm, -(MAP.z1 - cz) * MAP.ppm); g.restore();
+  if (big) { g.textAlign = 'center'; g.textBaseline = 'middle'; for (const s of shapes) if (s.label) { const [a, b] = S((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2); g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 22px Outfit'; g.fillText(s.label, a, b); } }
+  if (route) { g.lineJoin = 'round'; g.lineCap = 'round'; for (const [w, c] of [[big ? 10 : 13, 'rgba(20,0,40,.55)'], [big ? 6 : 8, '#c05cff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); route.forEach((p, i) => { const [x, y] = S(p.x, p.z); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); } }
+  const R0 = W / 2 - 14;
+  const edge = (a, b, r) => { if (big) return [clamp(a, r, W - r), clamp(b, r, H - r)]; const dx = a - W / 2, dy = b - H / 2, d = Math.hypot(dx, dy), m = R0 - r; return d > m ? [W / 2 + dx / d * m, H / 2 + dy / d * m] : [a, b]; };
+  const dot = (x, z, col, r, clampIt) => { let [a, b] = S(x, z); if (clampIt) [a, b] = edge(a, b, r); g.fillStyle = '#0b0a12'; g.beginPath(); g.arc(a, b, r + 2.5, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(a, b, r, 0, TAU); g.fill(); };
+  for (const l of LANDMARKS) { const [a, b] = S(l.x, l.z); if (big || Math.hypot(a - W / 2, b - H / 2) < R0) glyph(g, l.kind, a, b, big ? 11 : 13); }
   if (startMarker.visible) dot(P.missionStart.x, P.missionStart.z, '#ff2e99', big ? 12 : 13, true);
-  const tgt = gpsTarget(); if (tgt) dot(tgt.x, tgt.z, '#ffd040', big ? 10 : 11, true);
-  if (big) { dot(P.hospital.x, P.hospital.z, '#ff4d59', 8); dot(P.police.x, P.police.z, '#4d80ff', 8); }
-  for (const c of cops()) dot(c.x, c.z, (G.rt * 3 % 1) > 0.5 ? '#f22' : '#26f', big ? 6 : 8);
-  if (heli.active) dot(heli.x, heli.z, '#f22', 8);
-  const o = players[1 - pi]; dot(o.x, o.z, o.idx ? '#19e6ff' : '#ff2e99', big ? 6 : 9);
+  const tgt = gpsTarget(); if (tgt) dot(tgt.x, tgt.z, '#ffd040', big ? 10 : 12, true);
+  for (const c of cops()) dot(c.x, c.z, (G.rt * 3 % 1) > 0.5 ? '#f22' : '#26f', big ? 6 : 8, !big);
+  if (heli.active) dot(heli.x, heli.z, '#f22', 9, true);
+  const o = players[1 - pi]; dot(o.x, o.z, o.idx ? '#19e6ff' : '#ff2e99', big ? 6 : 9, true);
+  // the player: fixed in the centre on the minimap, pointing where they face relative to the camera
   const f = focus(), [px, py] = S(f.x, f.z);
-  g.save(); g.translate(px, py); g.rotate(f.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3;
-  const s = big ? 14 : 18; g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.7, s * 0.8); g.lineTo(0, s * 0.4); g.lineTo(-s * 0.7, s * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore();
+  g.save(); g.translate(px, py); g.rotate(f.yaw + rot); g.fillStyle = '#fff'; g.strokeStyle = '#0b0a12'; g.lineWidth = 3.5; g.lineJoin = 'round';
+  const s = big ? 14 : 17; g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.72, s * 0.8); g.lineTo(0, s * 0.38); g.lineTo(-s * 0.72, s * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore();
+  if (!big) {
+    // police search area pulses when wanted; compass N rides the rim
+    if (G.stars > 0) { g.fillStyle = (G.rt * 2 % 1) > 0.5 ? 'rgba(255,40,60,.16)' : 'rgba(40,90,255,.16)'; g.fillRect(0, 0, W, H); }
+    const v = g.createRadialGradient(W / 2, H / 2, W * 0.36, W / 2, H / 2, W / 2); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    g.restore(); g.save();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4; g.beginPath(); g.arc(W / 2, H / 2, W / 2 - 3, 0, TAU); g.stroke();
+    const na = rot - Math.PI / 2, nx = W / 2 + Math.cos(na) * (W / 2 - 16), ny = H / 2 + Math.sin(na) * (W / 2 - 16);
+    g.fillStyle = '#0b0a12'; g.beginPath(); g.arc(nx, ny, 13, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.font = '800 17px Outfit, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 1);
+  }
+  g.restore();
 }
 function gpsTarget() {
   if (G.cur && G.cur.target) return G.cur.target;
@@ -6050,7 +6128,8 @@ function frame(now) {
   // HUD
   routeT -= rdt;
   if (routeT <= 0) { routeT = 0.6; const tg = gpsTarget(); route = tg ? [{ x: f.x, z: f.z }, ...findPath(f, tg)] : null; }
-  drawMap($('mini'), f.x, f.z, 1.1, route, false);
+  mapZoom += ((inCar ? 0.85 + Math.min(1, Math.abs(p.car.v) / 30) * 0.9 : 0.75) - mapZoom) * Math.min(1, rdt * 2);
+  drawMap($('mini'), f.x, f.z, mapZoom, route, false);
   hudT -= rdt;
   if (hudT <= 0) {
     hudT = 0.1;

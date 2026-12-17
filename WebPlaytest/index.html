@@ -4363,8 +4363,16 @@ const skyMat = new THREE.ShaderMaterial({
 });
 const skyGeo = new THREE.SphereGeometry(300, 32, 16), skyDome = new THREE.Mesh(skyGeo, skyMat); skyDome.frustumCulled = false; skyDome.renderOrder = -10; scene.add(skyDome);
 const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(skyGeo, skyMat));
-const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envT = -99;
-function updateEnv() { const old = envRT; skyDome.visible = false; envRT = pmrem.fromScene(envScene, 0.02, 0.1, 1000); skyDome.visible = true; scene.environment = envRT.texture; if (old) old.dispose(); }
+const pmrem = new THREE.PMREMGenerator(renderer);
+// reflections: one baked map per stretch of the day, all made at start (rebuilding them while playing froze the game)
+const ENV_SLOTS = [[5, 21, 2], [5.9, 5, 5.6], [6.9, 5.9, 6.4], [8.5, 6.9, 7.6], [16.5, 8.5, 12], [18.2, 16.5, 17.4], [19.4, 18.2, 18.8], [21, 19.4, 20.2]];
+const envMaps = []; let envSlot = -1;
+const envSlotAt = t => { for (let i = 1; i < ENV_SLOTS.length; i++) if (t >= ENV_SLOTS[i][1] && t < ENV_SLOTS[i][0]) return i; return 0; };
+function bakeEnvs() {
+  const t0 = G.time; skyDome.visible = false;
+  for (const sl of ENV_SLOTS) { G.time = sl[2]; skyAt(); envMaps.push(pmrem.fromScene(envScene, 0.02, 0.1, 1000).texture); }
+  skyDome.visible = true; G.time = t0; skyAt(); pmrem.dispose();
+}
 
 // ---------- post: HDR, bloom, filmic tone mapping, vignette ----------
 let post = null;
@@ -5161,6 +5169,19 @@ const HK = HUMAN ? (() => {
     q.gun = new THREE.Matrix4().copy(h.matrixWorld).invert().multiply(new THREE.Matrix4().makeTranslation(hp.x + GUNOFF.x, hp.y + GUNOFF.y, hp.z + GUNOFF.z));
     a.stop(); mx.uncacheRoot(src); return q;
   })();
+  // people skin on the GPU every frame, so hide the ones the camera cannot see and drop far shadows
+  const ALL = [], _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sph = new THREE.Sphere(new THREE.Vector3(), 2.2);
+  function cull(cam, fx, fz) {
+    _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
+    for (const g of ALL) {
+      const u = g.userData, b = u.body; if (!g.visible || !g.parent) continue;
+      _sph.center.set(g.position.x, g.position.y + 0.9, g.position.z);
+      const d = Math.hypot(g.position.x - cam.position.x, g.position.z - cam.position.z), see = d < 130 && _fr.intersectsSphere(_sph);
+      b.visible = see;
+      const sh = see && Math.hypot(g.position.x - fx, g.position.z - fz) < 55;
+      if (u.sh !== sh) { u.sh = sh; g.traverse(o => { if (o.isMesh && o.receiveShadow) o.castShadow = sh; }); }
+    }
+  }
   function make(o) {
     const root = new THREE.Group(), body = THREE.SkeletonUtils.clone(src); root.add(body);
     const sc = o.scale || 1; body.scale.setScalar(0.97 * sc);
@@ -5205,7 +5226,7 @@ const HK = HUMAN ? (() => {
     const upper = bones.filter(b => POSE[b.name] && b.name !== 'gun');
     root.userData = { human: true, look: o, mixer, A, upper, bones, holster, longs, weapon: 'pistol', hold: 0, pump: 0, body, chest: bones[bone('DEF-spine003')], lArm: ['DEF-upper_armL', 'DEF-forearmL', 'DEF-handL'].map(n => bones[bone(n)]), lFing: bones.filter(b => /f_|thumb/.test(b.name) && /L$/.test(b.name)), spineB: bones.filter(b => /spine|neck|head/.test(b.name)), draw: 0, drawn: false, lastAim: -99, recoil: 0, t: 0, rFing: bones.filter(b => /f_|thumb/.test(b.name) && /R$/.test(b.name)), arm: ['DEF-upper_armR', 'DEF-forearmR', 'DEF-handR'].map(n => bones[bone(n)]), hips: bones[bone('DEF-hips')], ph: Math.random(), aim: 0, dead: false, W: { idle: 1, walk: 0, jog: 0, sprint: 0 }, gun, seed: Math.random(), blob: blob(0.42, 0.42, 0.17, root), far: 0 };
     animHuman(root, 0, false, 0.016);
-    shadowize(root); scene.add(root); return root;
+    shadowize(root); scene.add(root); ALL.push(root); return root;
   }
   const _q = new THREE.Quaternion();
   function animHuman(g, speed, aim, dt) {
@@ -5293,7 +5314,7 @@ const HK = HUMAN ? (() => {
   const fire = g => { const u = g.userData; if (!u.human) return; u.recoil = 1; if (u.weapon === 'shotgun') u.pump = 1; };
   // switch weapon: long guns appear in the hands, the pistol goes back to its holster
   const setWeapon = (g, id) => { const u = g.userData; if (!u.human || !u.gun) return; u.weapon = id; for (const k in u.longs) u.longs[k].visible = false; if (id !== 'pistol') { u.draw = 0; if (u.drawn) { u.drawn = false; u.hips.add(u.gun); u.gun.matrix.copy(u.holster); } u.aim = 0.3; } };
-  return { make, anim: animHuman, die, revive, fire, setWeapon };
+  return { make, anim: animHuman, die, revive, fire, setWeapon, cull };
 })() : null;
 function makePerson(o) { return HK ? HK.make(o) : makePersonProc(o); }
 // speed in m/s, aim = gun raised
@@ -5905,6 +5926,8 @@ let mapImg = null;
 function buildMapImage() {
   const W = Math.ceil((MAP.x1 - MAP.x0) * MAP.ppm), H = Math.ceil((MAP.z1 - MAP.z0) * MAP.ppm), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), k = MAP.ppm, X = x => (x - MAP.x0) * k, Y = z => (MAP.z1 - z) * k;
+  // seen from above with north up, +x is on the left in this world (the camera's right at yaw 0 is -x)
+  g.translate(W, 0); g.scale(-1, 1);
   const rect = (x0, z0, x1, z1, col, r = 0) => { g.fillStyle = col; g.beginPath(); if (r && g.roundRect) g.roundRect(X(x0), Y(z1), (x1 - x0) * k, (z1 - z0) * k, r * k); else g.rect(X(x0), Y(z1), (x1 - x0) * k, (z1 - z0) * k); g.fill(); };
   // sea with depth shading, then land, beach, boardwalk
   const sea = g.createLinearGradient(X(LAND), 0, W, 0); sea.addColorStop(0, '#2c7f96'); sea.addColorStop(1, '#174f68'); g.fillStyle = '#1e6580'; g.fillRect(0, 0, W, H); g.fillStyle = sea; g.fillRect(X(LAND), 0, W - X(LAND), H);
@@ -5944,7 +5967,7 @@ function buildMapImage() {
   for (const c of containers) if (c[1] < 2) { g.fillStyle = '#' + new THREE.Color().setHex(c[3]).convertLinearToSRGB().getHexString(); g.fillRect(X(c[0] - 6), Y(c[2] + 1.3), 12 * k, 2.6 * k); }
   // district labels
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${9 * k}px Outfit, sans-serif`; g.fillStyle = 'rgba(255,255,255,.55)';
-  for (const [t, x, z, r] of [['SUNSET BEACH', 248, 120, 1]]) { g.save(); g.translate(X(x), Y(z)); g.rotate(r * Math.PI / 2); g.fillText(t, 0, 0); g.restore(); }
+  for (const [t, x, z, r] of [['SUNSET BEACH', 248, 120, 1]]) { g.save(); g.translate(X(x), Y(z)); g.scale(-1, 1); g.rotate(r * Math.PI / 2); g.fillText(t, 0, 0); g.restore(); }
   return cv;
 }
 // upright icon glyphs for landmarks
@@ -5961,14 +5984,14 @@ const LANDMARKS = (() => { const out = []; for (let i = 0; i < B; i++) for (let 
 let mapZoom = 1;
 function drawMap(cv, cx, cz, mpp, route, big) {
   if (!mapImg) mapImg = buildMapImage();
-  const g = cv.getContext('2d'), W = cv.width, H = cv.height, rot = big ? 0 : -G.camYaw, cs = Math.cos(rot), sn = Math.sin(rot);
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, rot = big ? 0 : G.camYaw, cs = Math.cos(rot), sn = Math.sin(rot);
   // world -> screen: scroll so (cx, cz) is the centre, then rotate so the camera looks up the screen
-  const CY = big ? H / 2 : H * 0.6, S = (x, z) => { const dx = (x - cx) / mpp, dy = -(z - cz) / mpp; return [W / 2 + dx * cs - dy * sn, CY + dx * sn + dy * cs]; };
+  const CY = big ? H / 2 : H * 0.6, S = (x, z) => { const dx = -(x - cx) / mpp, dy = -(z - cz) / mpp; return [W / 2 + dx * cs - dy * sn, CY + dx * sn + dy * cs]; };
   g.save(); g.clearRect(0, 0, W, H);
   if (!big) { g.beginPath(); g.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); g.clip(); }
   g.fillStyle = '#1e6580'; g.fillRect(0, 0, W, H);
   g.save(); g.translate(W / 2, CY); g.rotate(rot); const sc = 1 / (mpp * MAP.ppm);
-  g.scale(sc, sc); g.imageSmoothingEnabled = true; g.drawImage(mapImg, -(cx - MAP.x0) * MAP.ppm, -(MAP.z1 - cz) * MAP.ppm); g.restore();
+  g.scale(sc, sc); g.imageSmoothingEnabled = true; g.drawImage(mapImg, -(mapImg.width - (cx - MAP.x0) * MAP.ppm), -(MAP.z1 - cz) * MAP.ppm); g.restore();
   if (big) { g.textAlign = 'center'; g.textBaseline = 'middle'; for (const s of shapes) if (s.label) { const [a, b] = S((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2); g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 22px Outfit'; g.fillText(s.label, a, b); } }
   if (route) { g.lineJoin = 'round'; g.lineCap = 'round'; for (const [w, c] of [[big ? 10 : 13, 'rgba(20,0,40,.55)'], [big ? 6 : 8, '#c05cff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); route.forEach((p, i) => { const [x, y] = S(p.x, p.z); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); } }
   const R0 = W / 2 - 14;
@@ -5982,7 +6005,7 @@ function drawMap(cv, cx, cz, mpp, route, big) {
   const o = players[1 - pi]; dot(o.x, o.z, o.idx ? '#19e6ff' : '#ff2e99', big ? 6 : 9, true);
   // the player: fixed in the centre on the minimap, pointing where they face relative to the camera
   const f = focus(), [px, py] = S(f.x, f.z);
-  g.save(); g.translate(px, py); g.rotate(f.yaw + rot); g.fillStyle = '#fff'; g.strokeStyle = '#0b0a12'; g.lineWidth = 3.5; g.lineJoin = 'round';
+  g.save(); g.translate(px, py); g.rotate(rot - f.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#0b0a12'; g.lineWidth = 3.5; g.lineJoin = 'round';
   const s = big ? 14 : 17; g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.72, s * 0.8); g.lineTo(0, s * 0.38); g.lineTo(-s * 0.72, s * 0.8); g.closePath(); g.stroke(); g.fill(); g.restore();
   if (!big) {
     // police search area pulses when wanted; compass N rides the rim
@@ -6004,7 +6027,7 @@ function gpsTarget() {
 const bigmap = $('bigmap'), BIG = { cx: 20, cz: -40, mpp: 820 / 800 };
 bigmap.addEventListener('pointerdown', e => {
   const r = bigmap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 800, y = (e.clientY - r.top) / r.height * 800;
-  G.waypoint = { x: BIG.cx + (x - 400) * BIG.mpp, z: BIG.cz - (y - 400) * BIG.mpp }; drawPause(); toast('Waypoint set.', 1.2);
+  G.waypoint = { x: BIG.cx - (x - 400) * BIG.mpp, z: BIG.cz - (y - 400) * BIG.mpp }; drawPause(); toast('Waypoint set.', 1.2);
 });
 function drawPause() {
   drawMap(bigmap, BIG.cx, BIG.cz, BIG.mpp, null, true);
@@ -6077,6 +6100,12 @@ const cA = new THREE.Color(), cB = new THREE.Color(), sky = new THREE.Color(), s
 const warm = new THREE.Color(0xffa060), white = new THREE.Color(0xfff2e0), moon = new THREE.Color(0x8fa6ff);
 function dayNight(dt) {
   G.time = (G.time + dt * 24 / 720) % 24;
+  skyAt();
+  if (!envMaps.length) bakeEnvs();
+  { const sl = envSlotAt(G.time); if (sl !== envSlot) { envSlot = sl; scene.environment = envMaps[sl]; } }
+  waterNorm.offset.x = G.rt * 0.004; waterNorm.offset.y = G.rt * 0.0025;
+}
+function skyAt() {
   let i = 0; while (skyKeys[i + 1][0] < G.time) i++;
   const k0 = skyKeys[i], k1 = skyKeys[i + 1], f = (G.time - k0[0]) / (k1[0] - k0[0] || 1);
   sky.copy(cA.setHex(k0[2])).lerp(cB.setHex(k1[2]), f); skyTop.copy(cA.setHex(k0[1])).lerp(cB.setHex(k1[1]), f);
@@ -6092,8 +6121,6 @@ function dayNight(dt) {
   u.cloud.value.copy(white).multiplyScalar(0.08 + 0.95 * day).lerp(sky, 0.25);
   bMat.emissiveIntensity = lerp(1.4, 0.15, day); shopMat.emissiveIntensity = lerp(1.1, 0.05, day); poolMat.opacity = lerp(0.28, 0, day);
   if (post) { post.comp.uniforms.exposure.value = lerp(1.12, 1.0, day); post.comp.uniforms.bloom.value = lerp(0.5, 0.35, day); post.hp.uniforms.th.value = lerp(1.3, 2.2, day); }
-  { const de = Math.abs(G.time - envT); if (envT < 0 || Math.min(de, 24 - de) > 0.25) { envT = G.time; updateEnv(); } }
-  waterNorm.offset.x = G.rt * 0.004; waterNorm.offset.y = G.rt * 0.0025;
 }
 function followSun() {
   const f = focus(), sx = Math.round(f.x / 0.5) * 0.5, sz = Math.round(f.z / 0.5) * 0.5;
@@ -6229,7 +6256,7 @@ function frame(now) {
     if ($('obj').textContent !== M.obj) $('obj').textContent = M.obj;
     $('slow').style.display = slow ? 'block' : 'none';
   }
-  followSun(); render();
+  followSun(); if (HK) HK.cull(camera, focus().x, focus().z); render();
 }
 shadowize(scene);
 for (const q of peds) q.x = q.z = 0;

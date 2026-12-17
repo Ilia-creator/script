@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harbor Bay playtest</title>
-<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry a detailed pistol in a hip holster, reach down to grab it, raise it into a two-handed aim, and fire with recoil and a muzzle flash, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
+<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry three weapons you switch between: a detailed pistol drawn from a hip holster, a pump-action shotgun that blasts everything close in front and racks its pump after each shot, and an automatic assault rifle with a red-dot sight, both long guns held two-handed and shouldered to aim, with recoil and muzzle flashes, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +81,7 @@ body.incar .tb[data-m=foot]{display:none}
 @media(max-height:500px){.tb{width:58px;height:58px;font-size:11px}.tb.big{width:80px;height:80px;font-size:13px}#joybase{width:110px;height:110px;left:90px}
 .tb[data-b=fire],.tb[data-b=gas]{right:14px!important;bottom:62px!important}.tb[data-b=run],.tb[data-b=brake]{right:104px!important;bottom:12px!important}
 .tb[data-b=skill]{right:104px!important;bottom:88px!important}.tb[data-b=drift]{right:104px!important;bottom:88px!important}.tb[data-b=car]{right:14px!important;bottom:154px!important}
-.tb[data-b=swap],.tb[data-b=radio]{right:12px!important;top:auto!important;bottom:224px!important;width:50px;height:50px}}
+.tb[data-b=wpn]{right:104px!important;bottom:164px!important}.tb[data-b=swap],.tb[data-b=radio]{right:12px!important;top:auto!important;bottom:224px!important;width:50px;height:50px}}
 </style>
 </head>
 <body>
@@ -103,6 +103,7 @@ body.incar .tb[data-m=foot]{display:none}
   <div class="tb" data-b="run" data-m="foot" style="right:132px;bottom:28px">RUN</div>
   <div class="tb" data-b="car" style="right:28px;bottom:212px">CAR</div>
   <div class="tb" data-b="skill" style="right:132px;bottom:118px">SKILL</div>
+  <div class="tb" data-b="wpn" data-m="foot" style="right:132px;bottom:206px">GUN</div>
   <div class="tb" data-b="swap" data-m="foot" style="right:76px;top:76px;width:54px;height:54px">SWAP</div>
   <div class="tb big" data-b="gas" data-m="car" style="right:22px;bottom:96px">GAS</div>
   <div class="tb" data-b="brake" data-m="car" style="right:132px;bottom:28px">BRAKE</div>
@@ -120,7 +121,7 @@ body.incar .tb[data-m=foot]{display:none}
     <div class="card"><h3>Your first job</h3><p>Walk into the pink marker as Marisol to start <b>Hot Cargo</b>: take the Sunset GT, pick up the package, survive the ambush and deliver to Dock 7.</p></div>
   </div>
   <div class="cards">
-    <div class="card keys"><b>WASD</b><span>Move · steer</span><b>Mouse drag</b><span>Look around</span><b>Left click / J</b><span>Shoot (aim assist)</span><b>F</b><span>Enter / exit vehicle</span><b>Shift</b><span>Sprint</span><b>W / S · Space</b><span>Gas / brake · drift</span><b>Q · X</b><span>Skill · switch character</span><b>R · Esc</b><span>Radio · pause &amp; map</span></div>
+    <div class="card keys"><b>WASD</b><span>Move · steer</span><b>Mouse drag</b><span>Look around</span><b>Left click / J</b><span>Shoot (aim assist)</span><b>C · wheel · 1 2 3</b><span>Switch weapon: pistol, shotgun, rifle</span><b>F</b><span>Enter / exit vehicle</span><b>Shift</b><span>Sprint</span><b>W / S · Space</b><span>Gas / brake · drift</span><b>Q · X</b><span>Skill · switch character</span><b>R · Esc</b><span>Radio · pause &amp; map</span></div>
     <div class="card"><h3>On a phone</h3><p>Left thumb: joystick. Right side: drag to look. Buttons for fire, run, car, skill and drifting. Play in landscape.</p><p class="small" style="margin-top:8px">Crimes with witnesses raise your wanted stars. Break line of sight with the police until the stars stop flashing out.</p></div>
   </div>
   <button id="play">PLAY</button>
@@ -5113,6 +5114,32 @@ const HK = HUMAN ? (() => {
     return () => { const g = new THREE.Group(); g.add(new THREE.Mesh(slide, slideM), new THREE.Mesh(frame, frameM), new THREE.Mesh(grip, gripM), new THREE.Mesh(trig, steelM), new THREE.Mesh(det, steelM), new THREE.Mesh(bore, boreM));
       const f = flash.clone(); f.visible = false; g.add(f); g.userData.flash = f; return g; };
   })();
+  // ---- long guns (origin = top of the pistol grip, barrel along +z); grip/fore = where the hands go ----
+  const LONG = (() => {
+    const blk = new THREE.MeshStandardMaterial({ color: 0x1d1e21, metalness: 0.75, roughness: 0.38 }), poly = new THREE.MeshStandardMaterial({ color: 0x23231f, metalness: 0.05, roughness: 0.8 });
+    const tan = new THREE.MeshStandardMaterial({ color: 0x6f6650, metalness: 0.05, roughness: 0.85 }), wood = new THREE.MeshStandardMaterial({ color: 0x6a3d1e, metalness: 0.0, roughness: 0.55 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x55575c, metalness: 0.9, roughness: 0.3 }), lens = new THREE.MeshStandardMaterial({ color: 0x80202a, metalness: 0.4, roughness: 0.1, emissive: 0x300008 });
+    const flashOf = z => { const f = new THREE.Group(), fm = glow(0xffc060); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.2, 6, 1, true), fm); c.rotation.x = Math.PI / 2; c.rotation.z = k; c.position.z = z + 0.1; c.scale.set(1 - k * 0.25, 1 + k * 0.2, 1 - k * 0.25); f.add(c); } f.visible = false; return f; };
+    // assault rifle: polymer stock and grip, steel receiver, slotted handguard, curved magazine, red-dot sight
+    const rStock = side([[-0.26, 0.012], [-0.06, 0.03], [-0.04, 0.03], [-0.04, -0.01], [-0.1, -0.02], [-0.24, -0.06], [-0.27, -0.06]], null, 0.036, 0.006);
+    const rRecv = side([[-0.05, 0.035], [0.17, 0.035], [0.17, -0.02], [0.1, -0.025], [0.02, -0.025], [-0.05, -0.012]], null, 0.042, 0.004);
+    const rGrip = side([[-0.012, -0.02], [0.022, -0.02], [0.002, -0.105], [-0.03, -0.1]], null, 0.03, 0.005);
+    const rMag = side([[0.045, -0.025], [0.09, -0.025], [0.1, -0.09], [0.11, -0.15], [0.08, -0.158], [0.065, -0.1]], null, 0.026, 0.003);
+    const rHg = merge([[cylG, 0, 0.008, 0.28, 0.026, 0.22, 0.026, Math.PI / 2], ...[0, 1, 2, 3, 4].map(k => [boxG, 0, 0.008, 0.2 + k * 0.04, 0.056, 0.008, 0.018])]);
+    const rBar = merge([[cylG, 0, 0.008, 0.45, 0.008, 0.12, 0.008, Math.PI / 2], [cylG, 0, 0.008, 0.525, 0.012, 0.04, 0.012, Math.PI / 2], [boxG, 0, 0.042, 0.06, 0.014, 0.012, 0.2], [boxG, 0, 0.06, 0.03, 0.012, 0.03, 0.006], [boxG, 0, 0.032, 0.36, 0.008, 0.05, 0.008]]);
+    const rSight = merge([[boxG, 0, 0.063, 0.07, 0.028, 0.03, 0.05]]), rLens = merge([[boxG, 0, 0.066, 0.096, 0.02, 0.018, 0.002]]);
+    // pump shotgun: wooden stock and pump, long barrel over a magazine tube, bead sight
+    const sStock = side([[-0.3, 0.02], [-0.04, 0.03], [-0.03, -0.01], [-0.07, -0.04], [-0.11, -0.03], [-0.28, -0.07], [-0.31, -0.065]], null, 0.04, 0.007);
+    const sRecv = side([[-0.04, 0.032], [0.13, 0.032], [0.13, -0.022], [0.05, -0.03], [-0.04, -0.02]], null, 0.044, 0.004);
+    const sTrig = merge([[boxG, 0, -0.03, 0.035, 0.006, 0.022, 0.006, -0.3], [boxG, 0, -0.04, 0.03, 0.008, 0.004, 0.05]]);
+    const sBar = merge([[cylG, 0, 0.016, 0.33, 0.013, 0.42, 0.013, Math.PI / 2], [cylG, 0, -0.012, 0.3, 0.011, 0.34, 0.011, Math.PI / 2], [jointG, 0, 0.031, 0.535, 0.004, 0.004, 0.004], [boxG, 0, 0.002, 0.5, 0.008, 0.03, 0.012]]);
+    const sPump = merge([[cylG, 0, -0.012, 0, 0.022, 0.13, 0.022, Math.PI / 2], ...[0, 1, 2, 3, 4, 5].map(k => [boxG, 0, -0.012, -0.05 + k * 0.02, 0.047, 0.047, 0.004])]);
+    const make = id => { const g = new THREE.Group(); let pump = null;
+      if (id === 'rifle') { g.add(new THREE.Mesh(rStock, poly), new THREE.Mesh(rRecv, blk), new THREE.Mesh(rGrip, poly), new THREE.Mesh(rMag, tan), new THREE.Mesh(rHg, poly), new THREE.Mesh(rBar, steel), new THREE.Mesh(rSight, blk), new THREE.Mesh(rLens, lens)); g.userData.flash = flashOf(0.55); g.userData.fore = new THREE.Vector3(0, -0.03, 0.27); }
+      else { pump = new THREE.Mesh(sPump, wood); pump.position.z = 0.25; g.add(new THREE.Mesh(sStock, wood), new THREE.Mesh(sRecv, blk), new THREE.Mesh(sTrig, steel), new THREE.Mesh(sBar, blk), pump); g.add(new THREE.Mesh(merge([[boxG, 0, -0.065, -0.02, 0.026, 0.09, 0.032, -0.35]]), wood)); g.userData.flash = flashOf(0.54); g.userData.fore = new THREE.Vector3(0, -0.04, 0.25); }
+      g.add(g.userData.flash); g.userData.pump = pump; g.userData.id = id; g.visible = false; return g; };
+    return make;
+  })();
   const holsterG = side([[-0.02, 0.0], [0.11, 0.0], [0.115, -0.03], [0.04, -0.04], [0.0, -0.035], [-0.03, -0.02]], null, 0.04, 0.006);
   const curlsG = []; for (let k = 0; k < 30; k++) { const a = k * 2.4, t = (k % 7) / 7; curlsG.push([jointG, Math.cos(a) * 0.075 * (1 - t * 0.45), 1.74 + t * 0.085, Math.sin(a) * 0.1 * (1 - t * 0.45) - 0.01, 0.05, 0.05, 0.05]); }
   const HAIR2 = {
@@ -5160,12 +5187,13 @@ const HK = HUMAN ? (() => {
     if (o.backpack != null) onBone(bones, 'DEF-spine003', backpackG, cloth(o.backpack, 0.8), 0, 1.25, -0.19);
     if (o.bag != null) onBone(bones, 'DEF-forearmL', bagG, cloth(o.bag, 0.5), 0.5, 1.35, 0.06);
     let gun = null;
-    let holster = null;
+    let holster = null; const longs = {};
     if (o.gun) {
       // pistol starts in a hip holster on the right; the hand reaches for it when the player aims
       const hm = onBone(bones, 'DEF-hips', holsterG, cloth(0x1a1410, 0.5), -0.2, 0.985, 0.01, 1.75, 0, 0.12); holster = new THREE.Matrix4().copy(hm.matrix);
       holster.multiply(new THREE.Matrix4().makeTranslation(0, -0.002, 0.012));
       gun = GUN(); gun.matrixAutoUpdate = false; gun.matrix.copy(holster); bones[bone('DEF-hips')].add(gun);
+      for (const id of ['shotgun', 'rifle']) { const l = LONG(id); l.matrixAutoUpdate = false; bones[bone('DEF-spine003')].add(l); longs[id] = l; }
     }
     // animation
     const mixer = new THREE.AnimationMixer(body), A = {};
@@ -5175,7 +5203,7 @@ const HK = HUMAN ? (() => {
     A.die.setLoop(THREE.LoopOnce); A.die.clampWhenFinished = true;
     A.idle.time = Math.random() * 2;
     const upper = bones.filter(b => POSE[b.name] && b.name !== 'gun');
-    root.userData = { human: true, look: o, mixer, A, upper, bones, holster, draw: 0, drawn: false, lastAim: -99, recoil: 0, t: 0, rFing: bones.filter(b => /f_|thumb/.test(b.name) && /R$/.test(b.name)), arm: ['DEF-upper_armR', 'DEF-forearmR', 'DEF-handR'].map(n => bones[bone(n)]), hips: bones[bone('DEF-hips')], ph: Math.random(), aim: 0, dead: false, W: { idle: 1, walk: 0, jog: 0, sprint: 0 }, gun, seed: Math.random(), blob: blob(0.42, 0.42, 0.17, root), far: 0 };
+    root.userData = { human: true, look: o, mixer, A, upper, bones, holster, longs, weapon: 'pistol', hold: 0, pump: 0, body, chest: bones[bone('DEF-spine003')], lArm: ['DEF-upper_armL', 'DEF-forearmL', 'DEF-handL'].map(n => bones[bone(n)]), lFing: bones.filter(b => /f_|thumb/.test(b.name) && /L$/.test(b.name)), spineB: bones.filter(b => /spine|neck|head/.test(b.name)), draw: 0, drawn: false, lastAim: -99, recoil: 0, t: 0, rFing: bones.filter(b => /f_|thumb/.test(b.name) && /R$/.test(b.name)), arm: ['DEF-upper_armR', 'DEF-forearmR', 'DEF-handR'].map(n => bones[bone(n)]), hips: bones[bone('DEF-hips')], ph: Math.random(), aim: 0, dead: false, W: { idle: 1, walk: 0, jog: 0, sprint: 0 }, gun, seed: Math.random(), blob: blob(0.42, 0.42, 0.17, root), far: 0 };
     animHuman(root, 0, false, 0.016);
     shadowize(root); scene.add(root); return root;
   }
@@ -5195,16 +5223,19 @@ const HK = HUMAN ? (() => {
     for (const k of ['walk', 'jog', 'sprint']) { A[k].setEffectiveWeight(u.W[k]); A[k].time = u.ph * A[k].getClip().duration; }
     // gun state: drawing takes ~0.4 s (reach to the hip, grab, raise); it goes back in the holster 3 s after the last shot
     u.t += dt; if (aim) u.lastAim = u.t;
-    const want = u.gun && u.t - u.lastAim < 3;
+    const long = u.longs && u.longs[u.weapon];
+    const want = u.gun && !long && u.t - u.lastAim < 3;
     if (u.gun) { u.draw = clamp(u.draw + (want ? dt : -dt) / 0.42, 0, 1); const inHand = u.draw > 0.5; if (inHand !== u.drawn) { u.drawn = inHand; u.arm[2].add(u.gun); u.hips.remove(u.drawn ? u.gun : null); if (u.drawn) u.gun.matrix.copy(POSE.gun); else { u.hips.add(u.gun); u.gun.matrix.copy(u.holster); } } }
-    const armed = u.gun && u.drawn;
+    const armed = (u.gun && u.drawn) || !!long;
     A.idle.setEffectiveWeight(u.W.idle * (armed ? 0 : 1)); A.pistol.setEffectiveWeight(u.W.idle * (armed ? 1 : 0));
     A.idle.time = (A.idle.time + dt) % A.idle.getClip().duration; A.pistol.time = (A.pistol.time + dt) % A.pistol.getClip().duration;
     u.mixer.update(0);
     // raise: full aim while firing; while drawing only once the gun is in hand
-    const raise = !u.gun ? (aim ? 1 : 0) : u.draw < 0.5 ? 0 : aim || u.t - u.lastAim < 0.6 ? (u.draw - 0.5) * 2 : 0;
+    const raise = long ? (aim || u.t - u.lastAim < 0.6 ? 1 : 0) : !u.gun ? (aim ? 1 : 0) : u.draw < 0.5 ? 0 : aim || u.t - u.lastAim < 0.6 ? (u.draw - 0.5) * 2 : 0;
     u.aim += (raise - u.aim) * Math.min(1, dt * 14);
-    if (u.aim > 0.01) for (const b of u.upper) b.quaternion.slerp(POSE[b.name], u.aim);
+    if (u.aim > 0.01) for (const b of (long ? u.spineB : u.upper)) b.quaternion.slerp(POSE[b.name], u.aim);
+    u.hold += ((long ? 1 : 0) - u.hold) * Math.min(1, dt * 10);
+    if (long) { holdLong(g, u, long, dt); return; }
     if (armed) for (const b of u.rFing) b.quaternion.copy(POSE[b.name]);   // fingers wrapped round the grip
     // reach for the holster: two-bone IK on the right arm, strongest at the moment of the grab
     const reach = u.gun && u.draw > 0 && u.draw < 1 ? 1 - Math.abs(u.draw - 0.5) * 2 : 0;
@@ -5217,6 +5248,30 @@ const HK = HUMAN ? (() => {
     // recoil kick on each shot + muzzle flash
     if (u.recoil > 0) { u.recoil = Math.max(0, u.recoil - dt * 7); if (armed) { const k = u.recoil * u.aim; u.arm[1].rotateX(-0.25 * k); u.arm[2].rotateX(-0.35 * k); } }
     if (u.gun) u.gun.userData.flash.visible = armed && u.recoil > 0.72;
+  }
+  // long guns: placed in body space between a low-ready carry and a shouldered aim, chest twisted, both hands IK'd onto the gun
+  const LOW = { p: new THREE.Vector3(-0.08, 1.23, 0.28), r: new THREE.Euler(0.45, 0.45, 0.12) }, AIM = { p: new THREE.Vector3(-0.115, 1.465, 0.3), r: new THREE.Euler(0, 0, 0) };
+  const _gm = new THREE.Matrix4(), _gq = new THREE.Quaternion(), _gq2 = new THREE.Quaternion(), _gp = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1), _up = new THREE.Vector3(0, 1, 0), _hb = new THREE.Vector3();
+  function holdLong(g, u, gun, dt) {
+    const k = u.aim, rq = _gq.setFromEuler(LOW.r).slerp(_gq2.setFromEuler(AIM.r), k);
+    // chest twist brings the left shoulder forward; recoil kicks the muzzle up and the gun back
+    g.updateMatrixWorld(true);
+    rotWorld(u.chest, _gq2.setFromAxisAngle(_up, -0.38 * u.hold * (0.5 + 0.5 * k)));
+    u.recoil = Math.max(0, u.recoil - dt * (gun.userData.id === 'shotgun' ? 5 : 11));
+    const kick = u.recoil * (gun.userData.id === 'shotgun' ? 1.6 : 0.6);
+    _gp.copy(LOW.p).lerp(AIM.p, k); _gp.z -= kick * 0.05; _gp.y += kick * 0.01;
+    wpos(u.hips, _hb); const bob = (_hb.y - g.position.y) / u.body.scale.y - 0.917;   // follow the hips up and down
+    _gp.y += bob * 0.8;
+    rq.multiply(_gq2.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -kick * 0.18));
+    _gm.compose(_gp, rq, _one); _m.copy(u.body.matrixWorld).multiply(_gm);
+    u.chest.updateMatrixWorld(true); gun.matrix.copy(_gm.copy(u.chest.matrixWorld).invert().multiply(_m)); gun.visible = true; gun.updateMatrixWorld(true);
+    // shotgun pump: slides back and forward after each shot, the left hand rides on it
+    if (gun.userData.pump) { u.pump = Math.max(0, u.pump - dt * 3.2); const s = u.pump > 0.5 ? (1 - u.pump) * 2 : u.pump * 2; gun.userData.pump.position.z = 0.25 - 0.07 * s; gun.userData.fore.z = 0.25 - 0.07 * s; }
+    // hands: right wrist behind the pistol grip, left wrist under the fore-end
+    _t.set(0.0, -0.005, -0.075).applyMatrix4(gun.matrixWorld); ik2(u.arm[0], u.arm[1], u.arm[2], _t, 1);
+    _t.copy(gun.userData.fore).add(_c.set(0.035, -0.045, -0.07)).applyMatrix4(gun.matrixWorld); ik2(u.lArm[0], u.lArm[1], u.lArm[2], _t, 1);
+    for (const b of u.rFing) b.quaternion.copy(POSE[b.name]); for (const b of u.lFing) b.quaternion.copy(POSE[b.name]);
+    gun.userData.flash.visible = u.recoil > 0.7;
   }
   const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _ax = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion();
   const wpos = (b, v) => v.setFromMatrixPosition(b.matrixWorld);
@@ -5235,8 +5290,10 @@ const HK = HUMAN ? (() => {
   function die(g) { const u = g.userData; if (!u.human) return false; u.dead = true; for (const k in u.A) u.A[k].setEffectiveWeight(0); u.A.die.reset().setEffectiveWeight(1).play(); const x = g.position.x, z = g.position.z, c = bc(clamp(Math.floor((x - O) / C), 0, B - 1), clamp(Math.floor((z - O) / C), 0, B - 1));
     g.position.y = Math.abs(x - c.x) < BS / 2 && Math.abs(z - c.z) < BS / 2 ? 0.17 : 0.02; return true; }
   function revive(g) { const u = g.userData; if (!u.human) return false; u.dead = false; u.A.die.setEffectiveWeight(0); g.position.y = 0; return true; }
-  const fire = g => { if (g.userData.human) g.userData.recoil = 1; };
-  return { make, anim: animHuman, die, revive, fire };
+  const fire = g => { const u = g.userData; if (!u.human) return; u.recoil = 1; if (u.weapon === 'shotgun') u.pump = 1; };
+  // switch weapon: long guns appear in the hands, the pistol goes back to its holster
+  const setWeapon = (g, id) => { const u = g.userData; if (!u.human || !u.gun) return; u.weapon = id; for (const k in u.longs) u.longs[k].visible = false; if (id !== 'pistol') { u.draw = 0; if (u.drawn) { u.drawn = false; u.hips.add(u.gun); u.gun.matrix.copy(u.holster); } u.aim = 0.3; } };
+  return { make, anim: animHuman, die, revive, fire, setWeapon };
 })() : null;
 function makePerson(o) { return HK ? HK.make(o) : makePersonProc(o); }
 // speed in m/s, aim = gun raised
@@ -5381,7 +5438,7 @@ const chars = [
   { name: 'Marisol Vega', ability: 'Nitro Rush', look: { fem: true, jacket: 0xb8303f, leather: true, zip: false, neck: 1.38, belt: 0x3a2418, shirt: 0xf2f2f2, pants: 0x2a3557, shoes: 0xf5f5f5, sole: 0xeeeeee, skin: 0xc68e64, hair: 'pony', hairCol: 0x1f120d, eyes: 0x4a2e1a, lips: 0xa8484c, shades: true, sleeves: true, gun: true, scale: 0.97 } },
   { name: 'Dex Okafor', ability: 'Steady Aim', look: { jacket: 0x4d6b3d, vest: true, shirt: 0x2b2b30, sleeves: true, pants: 0x3a3a40, shoes: 0x3d2a1e, sole: 0x2a2a2a, skin: 0x5c3d2b, hair: 'buzz', hairCol: 0x111111, beard: 'full', eyes: 0x2a1a10, watch: true, gun: true, boots: true, build: 1, scale: 1.06 } },
 ];
-const players = chars.map((c, i) => ({ ...c, idx: i, kind: 'player', x: i ? P.spawnB.x : P.spawn.x, z: i ? P.spawnB.z : P.spawn.z, yaw: 0, hp: 100, car: null, g: makePerson(c.look), ammo: 12, reload: 0, next: 0, boost: 0, bob: 0 }));
+const players = chars.map((c, i) => ({ ...c, idx: i, kind: 'player', x: i ? P.spawnB.x : P.spawn.x, z: i ? P.spawnB.z : P.spawn.z, yaw: 0, hp: 100, car: null, g: makePerson(c.look), w: 0, mags: [12, 6, 30], ammo: 12, reload: 0, next: 0, boost: 0, bob: 0 }));
 let pi = 0;
 const pl = () => players[pi];
 const focus = () => pl().car || pl();
@@ -5525,6 +5582,8 @@ document.querySelectorAll('.tb').forEach(el => {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 });
 
+let wheelStep = 0;
+addEventListener('wheel', e => { if (!G.paused) wheelStep = Math.sign(e.deltaY); }, { passive: true });
 function readInput() {
   const k = c => keys.has(c), kd = c => keys.has(c) && !prevKeys.has(c), bd = b => btn[b] && !prevBtn[b];
   let mx = 0, my = 0;
@@ -5537,8 +5596,9 @@ function readInput() {
     car: bd('car') || kd('KeyF') || kd('KeyE'), skill: bd('skill') || kd('KeyQ'), swap: bd('swap') || kd('KeyX'),
     gas: !!btn.gas || k('KeyW') || k('ArrowUp'), brake: !!btn.brake || k('KeyS') || k('ArrowDown'), hand: !!btn.drift || k('Space'),
     radio: bd('radio') || kd('KeyR'), pause: kd('Escape') || kd('KeyP'),
+    wnext: bd('wpn') || kd('KeyC') || wheelStep > 0, wprev: wheelStep < 0, wsel: kd('Digit1') ? 0 : kd('Digit2') ? 1 : kd('Digit3') ? 2 : -1,
   };
-  lookDX = lookDY = 0; prevKeys = new Set(keys); Object.assign(prevBtn, btn);
+  lookDX = lookDY = 0; wheelStep = 0; prevKeys = new Set(keys); Object.assign(prevBtn, btn);
   return I;
 }
 
@@ -5598,35 +5658,57 @@ function explode(c, byPlayer) {
   for (const o of cars) if (o !== c && !o.dead && Math.hypot(o.x - c.x, o.z - c.z) < 7) hurtCar(o, 45, byPlayer);
   const p = pl(); if (!p.car && Math.hypot(p.x - c.x, p.z - c.z) < 7) hurtPlayer(p, 60);
 }
+// ---------- weapons ----------
+const WEAPONS = [
+  { id: 'pistol', name: 'Pistol', mag: 12, rate: 0.28, reload: 1.2, dmg: 26, car: 12, heli: 12, range: 45, cone: 0.22, pellets: 1, spread: 0, sound: [0.4, 0.15, 2600], col: 0xffd040, heat: 1 },
+  { id: 'shotgun', name: 'Shotgun', mag: 6, rate: 0.9, reload: 2.4, dmg: 70, car: 28, heli: 20, range: 24, cone: 0.34, pellets: 7, spread: 0.12, sound: [0.85, 0.35, 900], col: 0xffb060, heat: 1.3 },
+  { id: 'rifle', name: 'Assault Rifle', mag: 30, rate: 0.1, reload: 1.9, dmg: 20, car: 9, heli: 9, range: 75, cone: 0.14, pellets: 1, spread: 0.02, sound: [0.33, 0.09, 3400], col: 0xfff080, heat: 0.6 },
+];
+function setWeapon(p, w) {
+  if (p.w === w) return; p.w = w; if (HK) HK.setWeapon(p.g, WEAPONS[w].id); p.next = G.now + 0.25;
+  toast(WEAPONS[w].name, 0.9); tone(w === 1 ? 300 : w === 2 ? 520 : 420, 0.06, 'square', 0.05);
+}
 function shoot(p, I) {
+  const W = WEAPONS[p.w];
   if (G.now < p.next || G.now < p.reload) return;
-  if (p.ammo <= 0) { p.ammo = 12; p.reload = G.now + 1.2; return; }
-  p.ammo--; p.next = G.now + 0.28; if (HK) HK.fire(p.g);
+  if (p.mags[p.w] <= 0) { p.mags[p.w] = W.mag; p.reload = G.now + W.reload; return; }
+  p.mags[p.w]--; p.next = G.now + W.rate; if (HK) HK.fire(p.g);
   const fx = Math.sin(G.camYaw), fz = Math.cos(G.camYaw), o = { x: p.x + fx * 0.6, y: 1.35, z: p.z + fz * 0.6 };
-  let best = null, bestA = 0.22;
+  // aim assist picks the best target in the cone; the shotgun hits everything in its cone, harder up close
+  const hits = [];
   const consider = t => {
-    const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz); if (d > 45 || d < 0.5) return;
-    const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a < bestA && los(o.x, o.z, t.x, t.z)) { bestA = a; best = t; }
+    const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz); if (d > W.range || d < 0.5) return;
+    const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a < W.cone && los(o.x, o.z, t.x, t.z)) hits.push({ t, a, d });
   };
   peds.forEach(t => t.alive && consider(t));
   cars.forEach(t => !t.dead && t.police && t.driver !== 'player' && consider(t));
   if (heli.active) consider(heli);
-  let hit;
-  if (best) {
-    hit = { x: best.x, y: best.kind === 'heli' ? heli.y : 1.2, z: best.z };
-    if (best.kind === 'ped') hurtPed(best, 26, true); else if (best.kind === 'car') hurtCar(best, 12, true);
-    else { heli.hp -= 12; addHeat(0.3); if (heli.hp <= 0) { heli.active = false; heli.g.visible = false; fireball(heli.x, heli.z); burst(0.9, 1.3, 500); addHeat(8); toast('Police chopper down!'); } }
-  } else {
-    hit = { x: o.x + fx * 45, y: 1.3, z: o.z + fz * 45 };
-    for (let s = 1; s <= 45; s += 0.5) {
-      const x = o.x + fx * s, z = o.z + fz * s;
+  hits.sort((a, b) => a.a - b.a);
+  const targets = W.pellets > 1 ? hits.slice(0, 3) : hits.slice(0, 1);
+  const hitT = h => {
+    const best = h.t, fall = W.pellets > 1 ? clamp(1.25 - h.d / W.range, 0.25, 1) : 1;
+    if (best.kind === 'ped') hurtPed(best, W.dmg * fall, true); else if (best.kind === 'car') hurtCar(best, W.car * fall, true);
+    else { heli.hp -= W.heli; addHeat(0.3); if (heli.hp <= 0) { heli.active = false; heli.g.visible = false; fireball(heli.x, heli.z); burst(0.9, 1.3, 500); addHeat(8); toast('Police chopper down!'); } }
+    return { x: best.x, y: best.kind === 'heli' ? heli.y : 1.2, z: best.z };
+  };
+  const ray = (ax, az) => {
+    let hit = { x: o.x + ax * W.range, y: 1.3, z: o.z + az * W.range };
+    for (let s = 1; s <= W.range; s += 0.5) {
+      const x = o.x + ax * s, z = o.z + az * s;
       const c = cars.find(c => c !== p.car && !c.dead && Math.hypot(c.x - x, c.z - z) < 1.6);
-      if (c) { hurtCar(c, 12, true); hit = { x, y: 1, z }; break; }
+      if (c) { hurtCar(c, W.car / W.pellets, true); hit = { x, y: 1, z }; break; }
       if (inBox(x, z, 1.3)) { hit = { x, y: 1.3, z }; break; }
     }
+    return hit;
+  };
+  for (const h of targets) tracer(o, hitT(h), W.col);
+  for (let k = targets.length; k < (W.pellets > 1 ? 4 : 1); k++) {   // misses (and the extra pellets) fly on until they hit a car or a wall
+    const sp = (Math.random() - 0.5) * 2 * W.spread, ax = Math.sin(G.camYaw + sp), az = Math.cos(G.camYaw + sp);
+    tracer(o, ray(ax, az), W.col);
   }
-  tracer(o, hit, 0xffd040); burst(0.4, 0.15, 2600); gunshot(o.x, o.z, true);
-  if (p.ammo <= 0) { p.ammo = 12; p.reload = G.now + 1.2; }
+  burst(...W.sound); if (p.w === 1) burst(0.5, 0.5, 300);
+  gunshot(o.x, o.z, true);
+  if (p.mags[p.w] <= 0) { p.mags[p.w] = W.mag; p.reload = G.now + W.reload; }
 }
 
 // ---------- vehicles ----------
@@ -6035,6 +6117,7 @@ function frame(now) {
   if (I.lx || I.ly) { G.camYaw -= I.lx * 0.006; G.camPitch = clamp(G.camPitch + I.ly * 0.004, -0.15, 1.1); G.lastLook = G.rt; }
 
   if (!G.respawn) {
+    if (!p.car && (I.wnext || I.wprev || I.wsel >= 0)) setWeapon(p, I.wsel >= 0 ? I.wsel : (p.w + (I.wprev ? 2 : 1)) % 3);
     if (I.swap) {
       if (p.car) toast('Get out of the vehicle to switch.', 1.5);
       else if (G.stars > 0) toast('Lose the cops before switching.', 1.5);
@@ -6140,7 +6223,7 @@ function frame(now) {
     $('stars').classList.toggle('flash', G.stars > 0 && !sees);
     const skill = G.rt >= G.skillAt ? `${p.ability} ready` : `${p.ability} ${Math.ceil(G.skillAt - G.rt)}s`;
     const line2 = inCar ? `${Math.round(Math.abs(p.car.v) * 3.6)} km/h · ${G.radio < STATIONS.length ? STATIONS[G.radio].name : 'Radio off'}${p.car.boost > G.now ? ' · NITRO' : ''}`
-      : (G.now < p.reload ? 'Pistol reloading…' : `Pistol ${p.ammo}/12`);
+      : (G.now < p.reload ? `${WEAPONS[p.w].name} reloading…` : `${WEAPONS[p.w].name} ${p.mags[p.w]}/${WEAPONS[p.w].mag}`);
     const text = `${line2}\n${p.name.split(' ')[0]} · ${skill}${G.stars && !sees ? '\nEvading…' : ''}`;
     if (text !== info) { info = text; $('info').innerText = text; }
     if ($('obj').textContent !== M.obj) $('obj').textContent = M.obj;
@@ -6152,7 +6235,7 @@ shadowize(scene);
 for (const q of peds) q.x = q.z = 0;
 managePeds();
 for (let k = 0; k < 6; k++) manageTraffic();
-window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, animPerson, personDown, makePerson, pedLook, scene };
+window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, animPerson, personDown, makePerson, pedLook, scene, setWeapon, WEAPONS, shoot };
 requestAnimationFrame(frame);
 }
 // load the car and people models first, then start; fall back to code-built ones if they fail

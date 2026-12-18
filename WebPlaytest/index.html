@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harbor Bay playtest</title>
-<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry three weapons you switch between: a detailed pistol drawn from a hip holster, a pump-action shotgun that blasts everything close in front and racks its pump after each shot, and an automatic assault rifle with a red-dot sight, both long guns held two-handed and shouldered to aim, with recoil and muzzle flashes, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. After the mission you can rob two walk-in banks (a columned stone front, a teller counter and a round steel vault you crack and loot) and three glass-fronted jewellery stores (smash the gem-filled display cases), lit by lamps at night, each guarded by uniformed armed security guards who draw and shoot back; an alarm rings, the police come, and you keep the cash only after losing them. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
+<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry three weapons you switch between: a detailed pistol drawn from a hip holster, a pump-action shotgun that blasts everything close in front and racks its pump after each shot, and an automatic assault rifle with a red-dot sight, both long guns held two-handed and shouldered to aim, with recoil and muzzle flashes, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. After the mission you can rob two walk-in banks (a columned stone front, a teller counter and a round steel vault you crack and loot) and three glass-fronted jewellery stores (smash the gem-filled display cases), lit by lamps at night, each guarded by uniformed armed security guards who draw and shoot back; an alarm rings, the police come (patrol cars pull up and uniformed officers jump out to fight on foot, nobody can shoot through walls, and you can tilt the camera up to aim at and shoot down the police helicopter), and you keep the cash only after losing them. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -5559,6 +5559,33 @@ for (const S of STORES) for (const [x, z, yaw] of S.posts) {
   const q = { kind: 'ped', guard: true, store: S, post: { x, z, yaw }, x, z, y: 1.2, yaw, alive: true, hp: 90, max: 90, mode: 'post', next: 0, deadAt: 0, state: 'walk', g: makePerson(guardLook()) };
   q.g.position.set(x, 0, z); q.g.rotation.y = yaw; S.guards.push(q); guards.push(q);
 }
+const copLook = () => ({ ...pedLook0(), shirt: 0x24365e, pants: 0x161a26, jacket: null, sleeves: false, sleeve: 0.28, legEnd: 0.97, skirt: null, hair: 'cap', capCol: 0x141c30, gun: true, backpack: null, bag: null, boots: true, shoes: 0x0e0e10, stripe: false, formal: false, watch: true, belt: 0x111111 });
+const officers = [...Array(4)].map(() => { const g = makePerson(copLook()); g.visible = false; return { kind: 'ped', officer: true, x: 0, z: 0, y: 1.2, yaw: 0, alive: true, hp: 70, max: 70, active: false, next: 0, deadAt: 0, state: 'walk', g, car: null }; });
+function deployCrew(c) {
+  const free = officers.filter(o => !o.active); if (!free.length) return; c.crew = [];
+  free.slice(0, 2).forEach((o, k) => {
+    const side = k ? -1 : 1; o.x = c.x + Math.cos(c.yaw) * 1.9 * side; o.z = c.z - Math.sin(c.yaw) * 1.9 * side; resolve(o, 0.35);
+    o.active = true; o.alive = true; o.hp = o.max; o.car = c; o.next = G.now + 1 + k * 0.5; o.aimT = 0; o.yaw = c.yaw; o.g.visible = true; personUp(o.g); o.g.userData.blob.visible = true; c.crew.push(o);
+  });
+}
+function officerUpdate(o, dt) {
+  if (!o.active) return;
+  const f = focus(), dist = Math.hypot(f.x - o.x, f.z - o.z);
+  if ((!o.alive && G.now - o.deadAt > 25 && dist > 40) || dist > 150 || (o.alive && G.stars === 0 && dist > 25)) { o.active = false; o.g.visible = false; if (o.car && o.car.crew) o.car.crew = o.car.crew.filter(x => x !== o); return; }
+  if (!o.alive) { if (dist < 95) animPerson(o.g, 0, false, dt); return; }
+  let spd = 0, aim = false, tx = o.x, tz = o.z;
+  const sees = G.stars > 0 && !G.respawn && dist < 45 && clearShot({ x: o.x, y: 1.45, z: o.z }, { x: f.x, y: 1.3, z: f.z });
+  if (sees) {
+    aim = true; o.yaw += wrap(Math.atan2(f.x - o.x, f.z - o.z) - o.yaw) * Math.min(1, dt * 8); o.aimT += dt;
+    if (dist > 12) { tx = f.x; tz = f.z; spd = 3.4; }
+    if (G.now > o.next && o.aimT > 0.6) { o.next = G.now + [2, 2, 1.7, 1.4, 1.2, 1][G.stars] * (0.8 + Math.random() * 0.5); guardShot(o, dist); }
+  } else if (G.stars > 0) { o.aimT = 0; tx = G.lastKnown.x; tz = G.lastKnown.z; spd = 4.2; }
+  const mx = tx - o.x, mz = tz - o.z, m = Math.hypot(mx, mz);
+  if (m > 0.8 && spd) { const px = o.x, pz = o.z; o.x += mx / m * spd * dt; o.z += mz / m * spd * dt; resolve(o, 0.35); if (!walkable(o.x, o.z)) { o.x = px; o.z = pz; } if (!aim) o.yaw += wrap(Math.atan2(mx, mz) - o.yaw) * Math.min(1, dt * 8); } else spd = 0;
+  o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.yaw;
+  if (dist < 95) animPerson(o.g, spd, aim, dt);
+  for (const c of cars) if (Math.abs(c.v) > 5 && Math.hypot(c.x - o.x, c.z - o.z) < 1.9) { hurtPed(o, Math.abs(c.v) * 9, c.driver === 'player'); break; }
+}
 const insideStore = (S, o, m = 0) => o.x > S.x0 - m && o.x < S.x1 + m && o.z > S.z0 - m && o.z < S.z1 + m;
 function storeAlarm(S) {
   if (S.state !== 'ready') return;
@@ -5590,7 +5617,7 @@ function guardUpdate(q, dt) {
   if (q.mode === 'post' && G.now - (G.shotAt || -9) < 0.2 && (insideStore(q.store, pl(), 1) || (Math.hypot(G.shotX - q.x, G.shotZ - q.z) < 18 && los(q.x, q.z, G.shotX, G.shotZ)))) { q.mode = 'hostile'; storeAlarm(q.store); }
   let spd = 0, aim = false, tx = q.post.x, tz = q.post.z;
   if (q.mode === 'hostile' && !G.respawn) {
-    const sees = dist < 42 && los(q.x, q.z, f.x, f.z);
+    const sees = dist < 42 && clearShot({ x: q.x, y: 1.45, z: q.z }, { x: f.x, y: 1.3, z: f.z });
     if (sees) {
       q.seen = G.now; q.lastX = f.x; q.lastZ = f.z; aim = true; q.yaw += wrap(Math.atan2(f.x - q.x, f.z - q.z) - q.yaw) * Math.min(1, dt * 8);
       if (dist > 11) { tx = f.x; tz = f.z; spd = 3.2; } else { tx = q.x; tz = q.z; }
@@ -5598,7 +5625,7 @@ function guardUpdate(q, dt) {
       q.aimT = (q.aimT || 0) + dt;
     } else {
       q.aimT = 0;
-      if (G.now - (q.seen || -99) < 20 && Math.hypot(q.lastX - q.post.x, q.lastZ - q.post.z) < 60) { tx = q.lastX; tz = q.lastZ; spd = 3.2; }
+      if (G.now - (q.seen || -99) < 20 && Math.hypot(q.lastX - q.post.x, q.lastZ - q.post.z) < 30) { tx = q.lastX; tz = q.lastZ; spd = 3.2; }
       else if (G.stars === 0) q.mode = 'post';
     }
   } else if (dist < 7 && !pl().car) q.yaw += wrap(Math.atan2(f.x - q.x, f.z - q.z) - q.yaw) * Math.min(1, dt * 3);   // keeps an eye on you
@@ -5649,6 +5676,7 @@ function heists(dt) {
     }
   }
   for (const q of guards) guardUpdate(q, dt);
+  for (const o of officers) officerUpdate(o, dt);
   if (G.loot > 0 && G.stars === 0 && !STORES.some(S => insideStore(S, f, 2))) {
     money += G.loot; title('SCORE!', `+$${G.loot.toLocaleString()}`); tone(523, 0.2, 'triangle', 0.15); tone(784, 0.4, 'triangle', 0.15, AC && AC.currentTime + 0.18); G.loot = 0; save();
   }
@@ -5824,7 +5852,7 @@ function spawnCop() {
   for (let a = 0; a < 20; a++) {
     const n = R() * nodes.length | 0, nb = pick(nbrs[n]), m = laneMid(n, nb), dist = Math.hypot(m.x - f.x, m.z - f.z);
     if (dist < 80 || dist > 170) continue;
-    const c = reuseCar(copPool, 0x141a2e, true); placeCar(c, m.x, m.z, m.yaw); c.ai = 'cop'; c.standDown = false; c.head.visible = true; c.path = null; c.next = G.now + 2; c.stuck = 0; return;
+    const c = reuseCar(copPool, 0x141a2e, true); placeCar(c, m.x, m.z, m.yaw); c.ai = 'cop'; c.standDown = false; c.crew = null; c.head.visible = true; c.path = null; c.next = G.now + 2; c.stuck = 0; return;
   }
 }
 
@@ -5871,19 +5899,23 @@ function setWeapon(p, w) {
   if (p.w === w) return; p.w = w; if (HK) HK.setWeapon(p.g, WEAPONS[w].id); p.next = G.now + 0.25;
   toast(WEAPONS[w].name, 0.9); tone(w === 1 ? 300 : w === 2 ? 520 : 420, 0.06, 'square', 0.05);
 }
+const _aim = new THREE.Vector3();
 function shoot(p, I) {
   const W = WEAPONS[p.w];
   if (G.now < p.next || G.now < p.reload) return;
   if (p.mags[p.w] <= 0) { p.mags[p.w] = W.mag; p.reload = G.now + W.reload; return; }
   p.mags[p.w]--; p.next = G.now + W.rate; if (HK) HK.fire(p.g); G.shotAt = G.now; G.shotX = p.x; G.shotZ = p.z;
   const fx = Math.sin(G.camYaw), fz = Math.cos(G.camYaw), o = { x: p.x + fx * 0.6, y: 1.35, z: p.z + fz * 0.6 };
+  camera.getWorldDirection(_aim); const el = Math.asin(clamp(_aim.y, -1, 1)), up = el > 0.2;   // looking up: only the sky (the chopper) is in the cone
   // aim assist picks the best target in the cone; the shotgun hits everything in its cone, harder up close
   const hits = [];
   const consider = t => {
-    const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz); if (d > W.range || d < 0.5) return;
-    const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a < W.cone && los(o.x, o.z, t.x, t.z)) hits.push({ t, a, d });
+    const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz); if ((t.kind === 'heli' ? Math.hypot(d, heli.y) : d) > W.range * (t.kind === 'heli' ? 1.4 : 1) || d < 0.5) return;
+    const ty = t.kind === 'heli' ? heli.y : 1.2, te = Math.atan2(ty - o.y, d), ve = Math.abs(te - el);
+    if (t.kind === 'heli' ? ve > 0.35 : up) return;
+    const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a < W.cone && clearShot(o, { x: t.x, y: ty, z: t.z })) hits.push({ t, a: a + ve * 0.5, d });
   };
-  peds.forEach(t => t.alive && consider(t)); guards.forEach(t => t.alive && consider(t));
+  peds.forEach(t => t.alive && consider(t)); guards.forEach(t => t.alive && consider(t)); officers.forEach(t => t.active && t.alive && consider(t));
   cars.forEach(t => !t.dead && t.police && t.driver !== 'player' && consider(t));
   if (heli.active) consider(heli);
   hits.sort((a, b) => a.a - b.a);
@@ -5891,7 +5923,7 @@ function shoot(p, I) {
   const hitT = h => {
     const best = h.t, fall = W.pellets > 1 ? clamp(1.25 - h.d / W.range, 0.25, 1) : 1;
     if (best.kind === 'ped') hurtPed(best, W.dmg * fall, true); else if (best.kind === 'car') hurtCar(best, W.car * fall, true);
-    else { heli.hp -= W.heli; addHeat(0.3); if (heli.hp <= 0) { heli.active = false; heli.g.visible = false; fireball(heli.x, heli.z); burst(0.9, 1.3, 500); addHeat(8); toast('Police chopper down!'); } }
+    else { heli.hp -= W.heli; addHeat(0.3); if (heli.hp <= 0) { heli.active = false; heli.g.visible = false; G.heliBack = G.now + 45; fireball(heli.x, heli.z); burst(0.9, 1.3, 500); addHeat(8); toast('Police chopper down!'); } }
     return { x: best.x, y: best.kind === 'heli' ? heli.y : 1.2, z: best.z };
   };
   const ray = (ax, az) => {
@@ -5907,6 +5939,7 @@ function shoot(p, I) {
   for (const h of targets) tracer(o, hitT(h), W.col);
   for (let k = targets.length; k < (W.pellets > 1 ? 4 : 1); k++) {   // misses (and the extra pellets) fly on until they hit a car or a wall
     const sp = (Math.random() - 0.5) * 2 * W.spread, ax = Math.sin(G.camYaw + sp), az = Math.cos(G.camYaw + sp);
+    if (up) { const ce = Math.cos(el + sp), R = W.range * 1.5; tracer(o, { x: o.x + ax * ce * R, y: o.y + Math.sin(el + sp) * R, z: o.z + az * ce * R }, W.col); continue; }
     tracer(o, ray(ax, az), W.col);
   }
   burst(...W.sound); if (p.w === 1) burst(0.5, 0.5, 300);
@@ -5985,6 +6018,7 @@ function trafficAI(c, dt) {
 }
 function copAI(c, dt) {
   const f = focus(), dist = Math.hypot(f.x - c.x, f.z - c.z);
+  if (c.crew) { drive(c, 0, 0, true, dt); if (!c.crew.some(o => o.active && o.alive)) { c.standDown = true; } return; }
   if (c.standDown || G.stars === 0) { drive(c, clamp((9 - c.v) * 0.3, -1, 1), 0, false, dt); return; }
   const sees = dist < 80 && los(c.x, c.z, f.x, f.z);
   if (sees) sighting();
@@ -6006,10 +6040,13 @@ function copAI(c, dt) {
   if (G.now < c.rev) { thr = -1; steer = -steer; hand = false; }
   else if (thr > 0.3 && Math.abs(c.v) < 1) { c.stuck += dt; if (c.stuck > 1.6) { c.rev = G.now + 1.3; c.stuck = 0; } } else c.stuck = 0;
   drive(c, thr, steer, hand, dt);
-  if (G.stars >= 2 && sees && dist < 38 && G.now > c.next) {
-    c.next = G.now + [9, 9, 1.6, 1.3, 1.1, 0.9][G.stars] * (0.8 + Math.random() * 0.5);
-    copShot({ x: c.x, y: 1.9, z: c.z }, dist);
-  }
+  // close and nearly stopped: the officers get out and fight on foot (the cars themselves never shoot)
+  if (G.stars >= 2 && sees && dist < 24 && Math.abs(c.v) < 5 && !c.crew) deployCrew(c);
+}
+function clearShot(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dy, dz), n = Math.ceil(L / 0.7);
+  for (let i = 1; i < n; i++) { const t = i / n; if (inBox(a.x + dx * t, a.z + dz * t, a.y + dy * t)) return false; }
+  return true;
 }
 function copShot(o, dist) {
   const f = focus(), acc = [0, 0.15, 0.3, 0.4, 0.5, 0.6][G.stars], dmg = [0, 0, 7, 9, 11, 13][G.stars];
@@ -6264,13 +6301,14 @@ function manageWanted(dt) {
   if (G.stars === 0) { heli.active = false; heli.g.visible = false; return; }
   const alive = cops().filter(c => !c.dead && !c.standDown).length;
   G.spawnT -= dt; if (alive < G.stars && G.spawnT <= 0) { G.spawnT = 3; spawnCop(); }
-  if (G.stars >= 4 && !heli.active) { heli.active = true; heli.hp = 150; heli.x = f.x + 80; heli.z = f.z + 80; heli.g.visible = true; }
+  if (G.stars >= 4 && !heli.active && G.now > (G.heliBack || 0)) { heli.active = true; heli.hp = 150; heli.x = f.x + 80; heli.z = f.z + 80; heli.g.visible = true; }
   if (heli.active) {
     heli.ang += 0.25 * dt; const tx = f.x + Math.cos(heli.ang) * 25, tz = f.z + Math.sin(heli.ang) * 25;
     heli.x = lerp(heli.x, tx, clamp(dt * 0.6, 0, 1)); heli.z = lerp(heli.z, tz, clamp(dt * 0.6, 0, 1));
     heli.g.position.set(heli.x, heli.y, heli.z); heli.g.rotation.y = Math.atan2(f.x - heli.x, f.z - heli.z); heli.rotor.rotation.y += dt * 25; heli.tail.rotation.x += dt * 40;
-    sighting();
-    if (G.now > heli.next) { heli.next = G.now + 1.4; copShot({ x: heli.x, y: heli.y - 1.5, z: heli.z }, 30); }
+    const ho = { x: heli.x, y: heli.y - 1.5, z: heli.z }, seen = clearShot(ho, { x: f.x, y: 1.4, z: f.z });
+    if (seen) sighting();
+    if (seen && G.now > heli.next) { heli.next = G.now + 1.4; copShot(ho, 30); } else if (!seen) heli.next = Math.max(heli.next, G.now + 0.6);
   }
   if (G.stars === 1 && !pl().car) {
     const close = cops().some(c => d2(c, f) < 6 && Math.abs(c.v) < 2);
@@ -6326,7 +6364,7 @@ function frame(now) {
   const p = pl();
 
   // camera look
-  if (I.lx || I.ly) { G.camYaw -= I.lx * 0.006; G.camPitch = clamp(G.camPitch + I.ly * 0.004, -0.15, 1.1); G.lastLook = G.rt; }
+  if (I.lx || I.ly) { G.camYaw -= I.lx * 0.006; G.camPitch = clamp(G.camPitch + I.ly * 0.004, -0.8, 1.1); G.lastLook = G.rt; }
 
   if (!G.respawn) {
     if (!p.car && (I.wnext || I.wprev || I.wsel >= 0)) setWeapon(p, I.wsel >= 0 ? I.wsel : (p.w + (I.wprev ? 2 : 1)) % 3);
@@ -6404,11 +6442,11 @@ function frame(now) {
   // camera
   const inCar = !!p.car, dist = inCar ? 10 : 6.2, h = inCar ? 2.6 : 1.7;
   if (inCar && G.rt - G.lastLook > 1.5 && Math.abs(p.car.v) > 3) G.camYaw += wrap(p.car.yaw + (p.car.v < 0 ? Math.PI : 0) - G.camYaw) * Math.min(1, 2.5 * rdt);
-  const cp = Math.cos(G.camPitch), bx = -Math.sin(G.camYaw) * cp, bz = -Math.cos(G.camYaw) * cp, by = Math.sin(G.camPitch);
+  const pc = Math.max(G.camPitch, 0.02), lookUp = Math.max(0, -G.camPitch) * 13, cp = Math.cos(pc), bx = -Math.sin(G.camYaw) * cp, bz = -Math.cos(G.camYaw) * cp, by = Math.sin(pc);
   let dd = dist; for (let s = 1; s <= dist; s += 0.5) if (inBox(f.x + bx * s, f.z + bz * s, h + by * s)) { dd = Math.max(1.2, s - 0.6); break; }
   const sideX = inCar ? 0 : -Math.cos(G.camYaw) * 0.6, sideZ = inCar ? 0 : Math.sin(G.camYaw) * 0.6;
   camera.position.set(f.x + bx * dd + sideX, Math.max(0.6, h + by * dd), f.z + bz * dd + sideZ);
-  camera.lookAt(f.x + sideX + Math.sin(G.camYaw) * 2, h - 0.2, f.z + sideZ + Math.cos(G.camYaw) * 2);
+  camera.lookAt(f.x + sideX + Math.sin(G.camYaw) * 2, h - 0.2 + lookUp, f.z + sideZ + Math.cos(G.camYaw) * 2);
 
   // audio
   if (AC) {
@@ -6447,7 +6485,7 @@ shadowize(scene);
 for (const q of peds) q.x = q.z = 0;
 managePeds();
 for (let k = 0; k < 6; k++) manageTraffic();
-window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, STORES, guards, los, get loot() { return G.loot || 0; }, animPerson, personDown, makePerson, pedLook, scene, setWeapon, WEAPONS, shoot };
+window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, STORES, guards, officers, heli, setStars, los, get loot() { return G.loot || 0; }, animPerson, personDown, makePerson, pedLook, scene, setWeapon, WEAPONS, shoot };
 requestAnimationFrame(frame);
 }
 // load the car and people models first, then start; fall back to code-built ones if they fail

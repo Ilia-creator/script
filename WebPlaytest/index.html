@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harbor Bay playtest</title>
-<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play the Hot Cargo delivery mission, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry three weapons you switch between: a detailed pistol drawn from a hip holster, a pump-action shotgun that blasts everything close in front and racks its pump after each shot, and an automatic assault rifle with a red-dot sight, both long guns held two-handed and shouldered to aim, with recoil and muzzle flashes, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. After the mission you can rob two walk-in banks (a columned stone front, a teller counter and a round steel vault you crack and loot) and three glass-fronted jewellery stores (smash the gem-filled display cases), lit by lamps at night, each guarded by uniformed armed security guards who draw and shoot back; an alarm rings, the police come (patrol cars pull up and uniformed officers jump out to fight on foot, nobody can shoot through walls, and you can tilt the camera up to aim at and shoot down the police helicopter), and you keep the cash only after losing them. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
+<meta name="claude:search" content="A playable 3D open-world action game in the browser set in Harbor Bay, an original neon coastal city. You walk, drive cars, shoot, outrun a five-star police wanted system and play five missions (the Hot Cargo delivery, a timed checkpoint race, a bank-vault inside job, a chase to wreck a fleeing gold sports car and a shootout with a gang at the port) across a 9-by-9-block city, with touch controls on phones and keyboard and mouse on desktop. It looks like a stylised, realistically lit sunset-and-neon city: chunky low-poly cars in many colours (free CC0 KayKit models), motion-captured-style animated people (a free CC0 Quaternius mannequin smoothed into one continuous body, with natural hands, that walks, jogs, sprints and falls) dressed in code with painted faces, hair, shirts, jackets, skirts, shorts, shoes, glasses, bags and backpacks; the heroes carry three weapons you switch between: a detailed pistol drawn from a hip holster, a pump-action shotgun that blasts everything close in front and racks its pump after each shot, and an automatic assault rifle with a red-dot sight, both long guns held two-handed and shouldered to aim, with recoil and muzzle flashes, sun shadows, a sky with clouds and stars, reflective glass towers, glowing neon at night, palm-lined streets and a rippling sea, plus a round rotating minimap (the player arrow stays in the centre while a detailed top-down city with roads, lane lines, building footprints, parks, beach, port and landmark icons turns and scrolls around it, zooming out at speed, with a compass and a purple GPS route), wanted stars and mission markers. After the mission you can rob two walk-in banks (a columned stone front, a teller counter and a round steel vault you crack and loot) and three glass-fronted jewellery stores (smash the gem-filled display cases), lit by lamps at night, each guarded by uniformed armed security guards who draw and shoot back; an alarm rings, the police come (patrol cars that follow the streets, brake for corners, overtake traffic and box you in pull up and uniformed officers jump out to fight on foot, nobody can shoot through walls, and you can tilt the camera up to aim at and shoot down the police helicopter), and you keep the cash only after losing them. A pause-menu switch picks Ultra or Fast graphics. Similar to sandbox crime driving games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -118,7 +118,7 @@ body.incar .tb[data-m=foot]{display:none}
   <div class="cards">
     <div class="card"><h3>Marisol Vega</h3><p>The getaway driver who swore she was out. Her skill, <b>Nitro Rush</b>, boosts any car (or her sprint).</p></div>
     <div class="card"><h3>Dex Okafor</h3><p>Ex-security contractor, framed by his old firm. His skill, <b>Steady Aim</b>, slows time for five seconds.</p></div>
-    <div class="card"><h3>Your first job</h3><p>Walk into the pink marker as Marisol to start <b>Hot Cargo</b>: take the Sunset GT, pick up the package, survive the ambush and deliver to Dock 7.</p><p class="small" style="margin-top:6px">Then hit the <b>banks ($)</b> and <b>jewellery stores (◆)</b> on the map: armed guards inside, and you only keep the loot once you lose the cops.</p></div>
+    <div class="card"><h3>Your first job</h3><p>Walk into the pink marker as Marisol to start <b>Hot Cargo</b>: take the Sunset GT, pick up the package, survive the ambush and deliver to Dock 7.</p><p class="small" style="margin-top:6px">More jobs wait at the <b>coloured markers</b> on the map: a checkpoint race, a bank job, a car chase and a dock shootout. Or hit the <b>banks ($)</b> and <b>jewellery stores (◆)</b> on the map: armed guards inside, and you only keep the loot once you lose the cops.</p></div>
   </div>
   <div class="cards">
     <div class="card keys"><b>WASD</b><span>Move · steer</span><b>Mouse drag</b><span>Look around</span><b>Left click / J</b><span>Shoot (aim assist)</span><b>C · wheel · 1 2 3</b><span>Switch weapon: pistol, shotgun, rifle</span><b>F</b><span>Enter / exit vehicle</span><b>Shift</b><span>Sprint</span><b>W / S · Space</b><span>Gas / brake · drift</span><b>Q · X</b><span>Skill · switch character</span><b>R · Esc</b><span>Radio · pause &amp; map</span></div>
@@ -4308,7 +4308,7 @@ const R = mulberry(1337);
 const pick = a => a[Math.floor(R() * a.length)];
 
 // ---------- constants ----------
-const B = 7, N = 8, BS = 44, RW = 14, C = 58, SPAN = B * C, O = -SPAN / 2, LAND = 235;
+const B = 9, N = B + 1, BS = 44, RW = 14, C = 58, SPAN = B * C, O = -SPAN / 2, LAND = SPAN / 2 + 32, LD = LAND - 235;
 const NEON = [0xff2e99, 0x19e6ff, 0x9e40ff, 0xff8020, 0x73ff59, 0xffd040];
 const WALLS = [0xee9e8c, 0x8c73bf, 0x599eb3, 0xf2dbb8, 0x524d6b, 0xd9738c, 0x42385c, 0xfab880];
 const CARCOL = [0xf24d73, 0x33b3d9, 0xfad94d, 0xe6e6eb, 0x26262f, 0x8c4dd9, 0xf28c33, 0x4dbf73];
@@ -4515,7 +4515,7 @@ function resolve(o, r) {
   }
   return hit;
 }
-const walkable = (x, z) => (Math.abs(x) <= LAND && Math.abs(z) <= LAND) || (x > LAND && x <= 262 && Math.abs(z) <= LAND) || (x >= 40 && x <= LAND && z >= -330 && z < -LAND);
+const walkable = (x, z) => (Math.abs(x) <= LAND && Math.abs(z) <= LAND) || (x > LAND && x <= LAND + 27 && Math.abs(z) <= LAND) || (x >= 40 && x <= LAND && z >= -330 - LD && z < -LAND);
 function los(ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
   const minx = Math.min(ax, bx), maxx = Math.max(ax, bx), minz = Math.min(az, bz), maxz = Math.max(az, bz);
@@ -4536,8 +4536,8 @@ function los(ax, az, bx, bz) {
 const P = {}, bldg = [], neons = [], parked = [], tokenSpots = [], shapes = [];
 const types = [...Array(B)].map(() => Array(B).fill('city'));
 for (let j = 1; j < B - 1; j++) types[B - 1][j] = 'hotel';
-types[3][3] = 'park'; types[2][3] = 'lot'; types[5][1] = 'cinema'; types[1][1] = 'police'; types[4][5] = 'hospital'; types[2][5] = 'safe';
-types[4][2] = 'bank'; types[1][4] = 'bank'; types[5][3] = 'jewel'; types[2][1] = 'jewel'; types[0][2] = 'jewel';
+types[4][4] = 'park'; types[3][4] = 'lot'; types[6][2] = 'cinema'; types[2][2] = 'police'; types[5][6] = 'hospital'; types[3][6] = 'safe';
+types[5][3] = 'bank'; types[2][5] = 'bank'; types[7][7] = 'bank'; types[6][4] = 'jewel'; types[3][2] = 'jewel'; types[1][3] = 'jewel'; types[1][7] = 'jewel';
 const bc = (i, j) => ({ x: O + (i + 0.5) * C, z: O + (j + 0.5) * C });
 const shape = (x0, z0, x1, z1, col, label) => shapes.push({ x0, z0, x1, z1, col, label });
 
@@ -4582,10 +4582,10 @@ function palm(x, z) {
 shape(-LAND, -LAND, LAND, LAND, '#332f3d');
 const water = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -0.4; scene.add(water);
 const sand = new THREE.Mesh(new THREE.PlaneGeometry(27, LAND * 2), sandMat); sand.rotation.x = -Math.PI / 2; sand.position.set(LAND + 13.5, 0.01, 0); scene.add(sand);
-shape(LAND, -LAND, 262, LAND, '#f5d69e');
-box(25, 0.3, LAND * 2, woodMat, 222.5, 0, 0); shape(210, -LAND, LAND, LAND, '#9e7350');
-const port = new THREE.Mesh(new THREE.PlaneGeometry(195, 95), concreteMat); port.rotation.x = -Math.PI / 2; port.position.set(137.5, 0.01, -282.5); scene.add(port);
-shape(40, -330, LAND, -LAND, '#80808a', 'PORT');
+shape(LAND, -LAND, LAND + 27, LAND, '#f5d69e');
+box(25, 0.3, LAND * 2, woodMat, LAND - 12.5, 0, 0); shape(LAND - 25, -LAND, LAND, LAND, '#9e7350');
+const port = new THREE.Mesh(new THREE.PlaneGeometry(LAND - 40, 95), concreteMat); port.rotation.x = -Math.PI / 2; port.position.set((LAND + 40) / 2, 0.01, -LAND - 47.5); scene.add(port);
+shape(40, -LAND - 95, LAND, -LAND, '#80808a', 'PORT');
 shape(-LAND, LAND, LAND, LAND + 150, '#4d4d55', 'AIRPORT · soon');
 shape(-LAND - 150, -LAND, -LAND, LAND + 150, '#45594a', 'MARSH · soon');
 for (let k = 0; k < N; k++) { const c = O + k * C; box(SPAN, 0.02, 0.25, lit(0xffd133), 0, 0.02, c); box(0.25, 0.02, SPAN, lit(0xffd133), c, 0.021, 0); }
@@ -4594,7 +4594,7 @@ for (let k = -LAND + 5; k < LAND; k += 10) { const m = lit((k / 10 | 0) % 2 ? 0x
 
 // ---------- banks and jewellery stores: walk-in interiors that can be robbed ----------
 const STORES = [];
-const NAMES = { bank: ['HARBOR BAY SAVINGS', 'PACIFIC TRUST'], jewel: ['DIAMOND COVE', 'SOLANA JEWELS', 'GOLD COAST GEMS'] };
+const NAMES = { bank: ['HARBOR BAY SAVINGS', 'PACIFIC TRUST', 'COASTAL FEDERAL'], jewel: ['DIAMOND COVE', 'SOLANA JEWELS', 'GOLD COAST GEMS', 'MOONSTONE & CO'] };
 function signMesh(text, w, h, bg, fg, x, y, z, ry, parent = scene) {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const g = cv.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, 1024, 128); g.fillStyle = fg; g.font = '800 76px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 512, 68, 980);
@@ -4697,14 +4697,14 @@ for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) {
     box(1.6, 6, 0.4, glow(0xff2633), x, 18, z - 7.2); box(6, 1.6, 0.4, glow(0xff2633), x, 18, z - 7.2);
     P.hospital = { x, z: z - 14 };
   } else if (t === 'safe') {
-    mc = '#f299bf'; building(x - 6, z + 4, 24, 20, 12, WALLS[5], 0x73ff59, true); building(x + 12, z + 10, 12, 14, 18, WALLS[3], 0x19e6ff, false);
+    mc = '#f299bf'; P.safe = { x, z: z - 14 }; building(x - 6, z + 4, 24, 20, 12, WALLS[5], 0x73ff59, true); building(x + 12, z + 10, 12, 14, 18, WALLS[3], 0x19e6ff, false);
   } else if (t === 'bank' || t === 'jewel') {
     mc = t === 'bank' ? '#7fbf8c' : '#c08ad9'; robStore(x, z, t);
   } else if (t === 'hotel') {
     mc = '#fabf8c';
     for (const s of [-1, 1]) building(x, z + s * 10.5, 26, 17, 22 + R() * 30, WALLS[R() < 0.3 ? 3 : R() < 0.5 ? 0 : 7], NEON[R() * 3 | 0], true);
   } else {
-    const cen = 1 - clamp(Math.hypot(x, z) / 260, 0, 1);
+    const cen = 1 - clamp(Math.hypot(x, z) / 320, 0, 1);
     if (R() < 0.25) { const fp = 26 + R() * 8; building(x, z, fp, fp, 30 + R() * (25 + 55 * cen), pick(WALLS), pick(NEON), true); }
     else for (const a of [-1, 1]) for (const b of [-1, 1]) {
       const lx = x + a * 9.5, lz = z + b * 9.5;
@@ -4714,8 +4714,8 @@ for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) {
   }
   shape(x - h, z - h, x + h, z + h, mc);
 }
-for (let z = -LAND + 12; z < LAND; z += 24) palm(213, z);
-parked.push([219, 60, 0], [219, -90, Math.PI]);
+for (let z = -LAND + 12; z < LAND; z += 24) palm(LAND - 22, z);
+parked.push([LAND - 16, 60, 0], [LAND - 16, -90, Math.PI]);
 for (let k = -2; k <= 2; k++) { box(2.2, 3, 2.2, lit(0xffffff), LAND + 8, 1.5, k * 85); box(3, 1.6, 3, lit(0xff5959), LAND + 8, 3.8, k * 85); addCollider(LAND + 6.9, k * 85 - 1.1, LAND + 9.1, k * 85 + 1.1, 4.6); }
 tokenSpots.push({ x: LAND + 4, z: 85 });
 // port
@@ -4726,14 +4726,14 @@ for (let row = 0; row < 4; row++) for (let col = 0; col < 6; col++) {
   for (let s = 0; s < st; s++) containers.push([x, 1.3 + s * 2.6, z, pick(CARCOL)]);
   addCollider(x - 6, z - 1.3, x + 6, z + 1.3, st * 2.6);
 }
-tokenSpots.push({ x: 160, z: -300 });
+tokenSpots.push({ x: 160, z: -300 - LD });
 for (let k = 0; k < 3; k++) {
-  const x = 90 + k * 45, z = -324, o = lit(0xff801f);
+  const x = 90 + k * 45, z = -324 - LD, o = lit(0xff801f);
   box(1.2, 24, 1.2, o, x - 5, 12, z); box(1.2, 24, 1.2, o, x + 5, 12, z); box(12, 1.6, 34, o, x, 24, z - 10);
   addCollider(x - 5.6, z - 0.6, x - 4.4, z + 0.6, 24); addCollider(x + 4.4, z - 0.6, x + 5.6, z + 0.6, 24);
 }
-building(205, -305, 28, 18, 10, 0x737f8c, 0xff8020, false);
-P.dock = { x: 205, z: -321 };
+building(205 + LD, -305 - LD, 28, 18, 10, 0x737f8c, 0xff8020, false);
+P.dock = { x: 205 + LD, z: -321 - LD };
 while (tokenSpots.length < 12) {
   const i = R() * B | 0, j = R() * B | 0, c = bc(i, j), o = BS / 2 - 1.5;
   const p = { x: c.x + (R() < 0.5 ? -o : o), z: c.z + (R() < 0.5 ? -o : o) };
@@ -5677,6 +5677,7 @@ function heists(dt) {
   }
   for (const q of guards) guardUpdate(q, dt);
   for (const o of officers) officerUpdate(o, dt);
+  for (const o of gang) gangUpdate(o, dt);
   if (G.loot > 0 && G.stars === 0 && !STORES.some(S => insideStore(S, f, 2))) {
     money += G.loot; title('SCORE!', `+$${G.loot.toLocaleString()}`); tone(523, 0.2, 'triangle', 0.15); tone(784, 0.4, 'triangle', 0.15, AC && AC.currentTime + 0.18); G.loot = 0; save();
   }
@@ -5852,7 +5853,7 @@ function spawnCop() {
   for (let a = 0; a < 20; a++) {
     const n = R() * nodes.length | 0, nb = pick(nbrs[n]), m = laneMid(n, nb), dist = Math.hypot(m.x - f.x, m.z - f.z);
     if (dist < 80 || dist > 170) continue;
-    const c = reuseCar(copPool, 0x141a2e, true); placeCar(c, m.x, m.z, m.yaw); c.ai = 'cop'; c.standDown = false; c.crew = null; c.head.visible = true; c.path = null; c.next = G.now + 2; c.stuck = 0; return;
+    const c = reuseCar(copPool, 0x141a2e, true); placeCar(c, m.x, m.z, m.yaw); c.ai = 'cop'; c.standDown = false; c.crew = null; c.head.visible = true; c.path = null; c.next = G.now + 2; c.stuck = 0; c.stuckN = 0; c.farT = 0; c.rev = 0; c.repath = 0; return;
   }
 }
 
@@ -5869,8 +5870,8 @@ function hurtPlayer(p, dmg) {
 function hurtPed(p, dmg, byPlayer) {
   if (!p.alive) return;
   p.hp -= dmg;
-  if (p.hp <= 0) { p.alive = false; p.deadAt = G.now; personDown(p.g); p.g.userData.blob.visible = false; if (byPlayer) addHeat(3); }
-  else { flee(p, p.x - Math.sin(p.yaw), p.z - Math.cos(p.yaw), 10); if (byPlayer) addHeat(1); }
+  if (p.hp <= 0) { p.alive = false; p.deadAt = G.now; personDown(p.g); p.g.userData.blob.visible = false; if (byPlayer && !p.gang) addHeat(3); }
+  else { flee(p, p.x - Math.sin(p.yaw), p.z - Math.cos(p.yaw), 10); if (byPlayer && !p.gang) addHeat(1); }
 }
 function hurtCar(c, dmg, byPlayer) {
   if (c.dead) return;
@@ -5916,7 +5917,7 @@ function shoot(p, I) {
     const a = Math.acos(clamp((dx * fx + dz * fz) / d, -1, 1)); if (a < W.cone && clearShot(o, { x: t.x, y: ty, z: t.z })) hits.push({ t, a: a + ve * 0.5, d });
   };
   peds.forEach(t => t.alive && consider(t)); guards.forEach(t => t.alive && consider(t)); officers.forEach(t => t.active && t.alive && consider(t));
-  cars.forEach(t => !t.dead && t.police && t.driver !== 'player' && consider(t));
+  cars.forEach(t => !t.dead && (t.police || t.target) && t.driver !== 'player' && consider(t)); gang.forEach(t => t.active && t.alive && consider(t));
   if (heli.active) consider(heli);
   hits.sort((a, b) => a.a - b.a);
   const targets = W.pellets > 1 ? hits.slice(0, 3) : hits.slice(0, 1);
@@ -6007,7 +6008,7 @@ function trafficAI(c, dt) {
     else { c.tg = lane(c.from, c.to, false); c.toExit = true; }
   }
   const diff = angTo(c, c.tg.x, c.tg.z); let steer = clamp(-diff / 0.5, -1, 1);
-  const panic = c.panic > G.now; let des = panic ? 20 : 12;
+  const panic = c.panic > G.now; let des = panic ? (c.target ? 27 : 20) : 12;
   if (!c.toExit) des = panic ? 12 : 7; if (Math.abs(diff) > 0.8) des = Math.min(des, 6);
   const bl = blockedAhead(c, panic ? 8 : 12);
   if (bl) { des = 0; c.blocked += dt; if (bl === 'player' && c.blocked > 1.5 && G.now > c.honk && d2(c, focus()) < 40) { c.honk = G.now + 3; tone(392, 0.35, 'square', 0.05); tone(494, 0.35, 'square', 0.05); } } else c.blocked = 0;
@@ -6016,29 +6017,73 @@ function trafficAI(c, dt) {
   if (G.now < c.rev) { thr = -0.7; steer = 1; hand = false; }
   drive(c, thr, steer, hand, dt);
 }
+// police driving: follow the road graph from the junction ahead, brake before corners, take straight runs flat out,
+// overtake traffic, back out when stuck, and catch up off-screen when left far behind
+function copPath(c, goal) {
+  const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), gi = clamp(Math.round((c.x - O) / C), 0, B), gj = clamp(Math.round((c.z - O) / C), 0, B);
+  let start = -1, best = 1e9;
+  for (let i = Math.max(0, gi - 1); i <= Math.min(B, gi + 1); i++) for (let j = Math.max(0, gj - 1); j <= Math.min(B, gj + 1); j++) {
+    const n = i + j * N, q = nodes[n], dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz), ahead = (dx * fx + dz * fz) / (d || 1);
+    const sc = d + (ahead < -0.2 && Math.abs(c.v) > 4 ? 70 : 0) + (d < 6 ? -5 : 0); if (sc < best) { best = sc; start = n; }
+  }
+  const g = nearestNode(goal), prev = new Map([[start, -1]]), q = [start];
+  while (q.length) { const k = q.shift(); if (k === g) break; for (const n of nbrs[k]) if (!prev.has(n)) { prev.set(n, k); q.push(n); } }
+  const out = []; for (let k = g; k !== -1 && k !== undefined; k = prev.get(k)) out.unshift(nodes[k]);
+  out.push({ x: goal.x, z: goal.z }); return out;
+}
+function copRelocate(c) {
+  const f = focus();
+  for (let a = 0; a < 30; a++) {
+    const n = R() * nodes.length | 0, nb = pick(nbrs[n]), m = laneMid(n, nb), dist = Math.hypot(m.x - f.x, m.z - f.z);
+    if (dist < 75 || dist > 125 || los(m.x, m.z, f.x, f.z)) continue;
+    placeCar(c, m.x, m.z, m.yaw); c.ai = 'cop'; c.v = 12; c.path = null; c.stuck = 0; c.rev = 0; return true;
+  }
+  return false;
+}
 function copAI(c, dt) {
   const f = focus(), dist = Math.hypot(f.x - c.x, f.z - c.z);
   if (c.crew) { drive(c, 0, 0, true, dt); if (!c.crew.some(o => o.active && o.alive)) { c.standDown = true; } return; }
   if (c.standDown || G.stars === 0) { drive(c, clamp((9 - c.v) * 0.3, -1, 1), 0, false, dt); return; }
-  const sees = dist < 80 && los(c.x, c.z, f.x, f.z);
+  const sees = dist < 90 && los(c.x, c.z, f.x, f.z);
   if (sees) sighting();
-  const goal = sees ? f : G.lastKnown;
-  let tg;
-  if (sees && dist < 35) tg = goal;
+  // left far behind, out of view: reappear closer, as in the films
+  c.farT = dist > 170 ? (c.farT || 0) + dt : 0;
+  if (c.farT > 3) { const cx = camera.position.x, cz = camera.position.z, vx = c.x - cx, vz = c.z - cz; if ((vx * Math.sin(G.camYaw) + vz * Math.cos(G.camYaw)) < 0 || dist > 220) { copRelocate(c); c.farT = 0; return; } }
+  const tc = pl().car, lead = tc ? clamp(dist / 25, 0, 1.2) : 0;
+  const goal = sees ? { x: f.x + (tc ? Math.sin(tc.yaw) * tc.v * lead : 0), z: f.z + (tc ? Math.cos(tc.yaw) * tc.v * lead : 0) } : G.lastKnown;
+  let tg, des = c.max * (0.9 + 0.04 * G.stars);
+  if (sees && dist < 32) { tg = goal; des = tc ? Math.max(14, tc.v + 6) : clamp(dist * 1.2, 0, 18); }
   else {
     c.repath -= dt;
-    if (!c.path || c.repath <= 0) { c.path = findPath(c, goal); c.pi = 0; c.repath = 1.5; while (c.pi < c.path.length - 1 && d2(c, c.path[c.pi]) < 14) c.pi++; }
-    if (c.pi < c.path.length - 1 && d2(c, c.path[c.pi]) < 10) c.pi++;
-    tg = c.path[c.pi];
+    if (!c.path || c.repath <= 0) { c.path = copPath(c, goal); c.pi = 0; c.repath = 1.2; }
+    const P_ = c.path;
+    // passed the node? (close to it, or it is now behind us along the next leg)
+    while (c.pi < P_.length - 1) {
+      const nd = P_[c.pi], nx = P_[c.pi + 1], d = d2(c, nd), lx = nx.x - nd.x, lz = nx.z - nd.z, ll = Math.hypot(lx, lz) || 1;
+      if (d < 7 || (d < 18 && ((c.x - nd.x) * lx + (c.z - nd.z) * lz) / ll > 0)) c.pi++; else break;
+    }
+    const nd = P_[c.pi], dn = d2(c, nd);
+    // look ahead past the corner a little once we are close, so the car turns in smoothly
+    tg = nd;
+    if (c.pi < P_.length - 1 && dn < 6 + Math.abs(c.v) * 0.45) { const nx = P_[c.pi + 1], k = clamp(1 - dn / (6 + Math.abs(c.v) * 0.45), 0, 1) * 10, lx = nx.x - nd.x, lz = nx.z - nd.z, ll = Math.hypot(lx, lz) || 1; tg = { x: nd.x + lx / ll * k, z: nd.z + lz / ll * k }; }
+    // corner speed from the turn angle at this node; brake in time (v^2 = vc^2 + 2 a d)
+    if (c.pi < P_.length - 1) {
+      const pv = c.pi > 0 ? P_[c.pi - 1] : c, a1 = Math.atan2(nd.x - pv.x, nd.z - pv.z), nx = P_[c.pi + 1], a2 = Math.atan2(nx.x - nd.x, nx.z - nd.z), turn = Math.abs(wrap(a2 - a1));
+      const vc = turn > 2 ? 7 : turn > 1.1 ? 12.5 : turn > 0.35 ? 18 : c.max;
+      des = Math.min(des, Math.sqrt(vc * vc + 2 * 16 * Math.max(0, dn - 7)));
+    } else if (!sees && dn < 15) des = 5;
   }
-  const diff = angTo(c, tg.x, tg.z); let steer = clamp(-diff / 0.45, -1, 1);
-  let des = 30 * (1 + 0.05 * G.stars);
-  if (Math.abs(diff) > 1) des = 9;
-  if (!pl().car && sees && dist < 14) des = 0;
-  if (!sees && d2(c, goal) < 12) des = 5;
-  let thr = clamp((des - c.v) * 0.25, -1, 1), hand = (des <= 0 && Math.abs(c.v) < 1) || (Math.abs(diff) > 1.2 && c.v > 14);
-  if (G.now < c.rev) { thr = -1; steer = -steer; hand = false; }
-  else if (thr > 0.3 && Math.abs(c.v) < 1) { c.stuck += dt; if (c.stuck > 1.6) { c.rev = G.now + 1.3; c.stuck = 0; } } else c.stuck = 0;
+  const diff = angTo(c, tg.x, tg.z); let steer = clamp(-diff / 0.55, -1, 1);
+  if (Math.abs(diff) > 1.3) des = Math.min(des, 8);
+  if (!tc && sees && dist < 13) des = 0;
+  // traffic in the way: slow and swing out to pass it
+  const bl = blockedAhead(c, 6 + Math.abs(c.v) * 0.5);
+  if (bl === 'car' || bl === 'ped') { c.passT = G.now + 1; c.passS = c.passS || (Math.random() < 0.5 ? -1 : 1); des = Math.min(des, 13); }
+  if (G.now < (c.passT || 0)) steer = clamp(steer + c.passS * 0.55, -1, 1); else c.passS = 0;
+  let thr = clamp((des - c.v) * 0.3, -1, 1), hand = (des <= 0 && Math.abs(c.v) < 1) || (Math.abs(diff) > 1.3 && c.v > 12);
+  if (G.now < c.rev) { thr = -1; steer = -c.revS; hand = false; }
+  else if (thr > 0.3 && Math.abs(c.v) < 1.5) { c.stuck += dt; if (c.stuck > 0.9) { c.rev = G.now + 1.1; c.revS = Math.sign(diff) || 1; c.stuck = 0; c.path = null; c.stuckN = (c.stuckN || 0) + 1; } } else c.stuck = 0;
+  if (c.stuckN > 3 && dist > 60 && !sees) { c.stuckN = 0; copRelocate(c); return; }
   drive(c, thr, steer, hand, dt);
   // close and nearly stopped: the officers get out and fight on foot (the cars themselves never shoot)
   if (G.stars >= 2 && sees && dist < 24 && Math.abs(c.v) < 5 && !c.crew) deployCrew(c);
@@ -6093,6 +6138,8 @@ function pedUpdate(p, dt) {
 function mission(dt) {
   const p = pl(), inGT = p.car === gt;
   startMarker.visible = !missionDone && G.mission === 'idle';
+  if (G.job) return G.job.update(dt);
+  jobsIdle();
   if (G.mission === 'idle') {
     if (startMarker.visible && !p.car && d2(p, P.missionStart) < 2.5) {
       if (pi !== 0) { if (G.now > (G.mhint || 0)) { toast('Switch to Marisol (SWAP / X) to start this mission.'); G.mhint = G.now + 4; } return; }
@@ -6117,14 +6164,119 @@ function mission(dt) {
       if (d2(gt, P.dock) < 7 && Math.abs(gt.v) < 6) {
         G.mission = 'idle'; missionDone = true; money += 2500; save(); title('MISSION PASSED', '+$2,500');
         tone(523, 0.2, 'triangle', 0.15); tone(659, 0.2, 'triangle', 0.15, AC && AC.currentTime + 0.15); tone(784, 0.4, 'triangle', 0.15, AC && AC.currentTime + 0.3);
-        toast('Free roam: find all 12 Sun Tokens, or replay from the pause menu.', 5);
+        toast('New jobs unlocked: look for the coloured markers on the map.', 5);
         return { obj: '', target: null };
       }
       return { obj: 'Deliver the cargo to Dock 7 at the port.', target: P.dock, mark: P.dock };
   }
   return { obj: '', target: null };
 }
-function failMission(r) { if (G.mission === 'idle') return; G.mission = 'idle'; title('MISSION FAILED', r); tone(330, 0.6, 'triangle', 0.15); }
+function failMission(r) { if (G.mission === 'idle') return; G.mission = 'idle'; if (G.job) { if (G.job.cleanup) G.job.cleanup(); G.job = null; } title('MISSION FAILED', r); tone(330, 0.6, 'triangle', 0.15); }
+// ---------- more missions: street jobs with their own markers ----------
+const gangLook = () => ({ ...pedLook0(), shirt: pick2([0x9a1a22, 0x1a1a1e, 0x7a1418]), pants: pick2([0x1a1a1e, 0x26262c, 0x3a3a44]), jacket: R2() < 0.5 ? 0x141416 : null, leather: true, skirt: null, legEnd: 0.97, hair: pick2(['buzz', 'bald', 'cap', 'short']), capCol: 0x9a1a22, gun: true, backpack: null, bag: null, shades: R2() < 0.5, formal: false });
+const gang = [...Array(6)].map(() => { const g = makePerson(gangLook()); g.visible = false; return { kind: 'ped', gang: true, x: 0, z: 0, y: 1.2, yaw: 0, alive: false, hp: 60, max: 60, active: false, next: 0, deadAt: 0, state: 'walk', g, home: null }; });
+function gangUpdate(o, dt) {
+  if (!o.active) return;
+  const f = focus(), dist = Math.hypot(f.x - o.x, f.z - o.z);
+  if (!o.alive) { if (dist < 95) animPerson(o.g, 0, false, dt); return; }
+  const sees = !G.respawn && dist < 40 && clearShot({ x: o.x, y: 1.45, z: o.z }, { x: f.x, y: 1.3, z: f.z });
+  if (o.hp < o.max || sees && dist < 30) o.angry = true;
+  let spd = 0, aim = false, tx = o.home.x, tz = o.home.z;
+  if (o.angry && sees) {
+    aim = true; o.yaw += wrap(Math.atan2(f.x - o.x, f.z - o.z) - o.yaw) * Math.min(1, dt * 8); o.aimT = (o.aimT || 0) + dt; tx = o.x; tz = o.z;
+    if (dist > 18) { tx = f.x; tz = f.z; spd = 3; }
+    if (G.now > o.next && o.aimT > 0.7) { o.next = G.now + 1.3 + Math.random() * 0.9; guardShot(o, dist); }
+  } else if (o.angry) { o.aimT = 0; tx = f.x; tz = f.z; spd = 3.5; }
+  const mx = tx - o.x, mz = tz - o.z, m = Math.hypot(mx, mz);
+  if (m > 0.8 && (spd || Math.hypot(o.x - o.home.x, o.z - o.home.z) > 1)) { spd = spd || 1.5; const px = o.x, pz = o.z; o.x += mx / m * spd * dt; o.z += mz / m * spd * dt; resolve(o, 0.35); if (!walkable(o.x, o.z)) { o.x = px; o.z = pz; } if (!aim) o.yaw += wrap(Math.atan2(mx, mz) - o.yaw) * Math.min(1, dt * 8); } else spd = 0;
+  o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.yaw;
+  if (dist < 95) animPerson(o.g, spd, aim, dt);
+}
+function spawnGang(spots) {
+  spots.forEach((sp, k) => { const o = gang[k]; o.home = sp; o.x = sp.x; o.z = sp.z; o.yaw = Math.random() * TAU; o.alive = true; o.hp = o.max; o.active = true; o.angry = false; o.aimT = 0; o.g.visible = true; personUp(o.g); o.g.userData.blob.visible = true; });
+}
+const hideGang = () => gang.forEach(o => { o.active = false; o.g.visible = false; });
+function laneNear(p, minD = 0, maxD = 30) {
+  for (let a = 0; a < 60; a++) { const n = R() * nodes.length | 0, nb = pick(nbrs[n]), m = laneMid(n, nb), d = Math.hypot(m.x - p.x, m.z - p.z); if (d >= minD && d <= maxD && !cars.some(c => d2(c, m) < 7)) return { m, n, nb }; }
+  const n = nearestNode(p), nb = nbrs[n][0]; return { m: laneMid(n, nb), n, nb };
+}
+const fmt = n => '$' + n.toLocaleString();
+const JOBS = [
+  { id: 'rush', name: 'CHECKPOINT RUSH', who: 0, col: 0x19e6ff, reward: 1500, at: corner(6, 6, 0), giver: 'Marisol Vega',
+    intro: '"Eight checkpoints, under two minutes. Show me you still have it."',
+    start() {
+      const L = laneNear(this.at, 6, 40); this.car = reuseCar(trafficPool, 0x19e6ff, false); this.car.pooled = 'job'; placeCar(this.car, L.m.x, L.m.z, L.m.yaw); this.car.max = 36; this.car.acc = 15; this.car.ai = null;
+      let prev = -1, cur = nearestNode(this.car); this.cps = [];
+      for (let k = 0; k < 8; k++) { for (let s = 0; s < 2; s++) { const opts = nbrs[cur].filter(n => n !== prev); const nx = pick(opts.length ? opts : nbrs[cur]); prev = cur; cur = nx; } this.cps.push({ x: nodes[cur].x, z: nodes[cur].z }); }
+      this.i = 0; this.t = 0; this.stage = 'car';
+    },
+    update(dt) {
+      const p = pl(), c = this.car;
+      if (c.dead) return fail('The car was wrecked.');
+      if (this.stage === 'car') { if (p.car === c) { this.stage = 'go'; toast('GO! The clock is running.', 2); tone(880, 0.3, 'square', 0.08); } return { obj: 'Get in the race car.', target: c }; }
+      if (p.car !== c) return { obj: 'Get back in the race car!', target: c };
+      this.t += dt; const left = Math.ceil(110 - this.t), cp = this.cps[this.i];
+      if (left <= 0) return fail('Out of time.');
+      if (d2(c, cp) < 9) { this.i++; tone(1046, 0.12, 'triangle', 0.12); if (this.i >= this.cps.length) return pass(this, `Finished with ${left}s to spare.`); }
+      const nx = this.cps[this.i]; return { obj: `Checkpoint ${this.i + 1}/8 · ${left}s`, target: nx, mark: nx };
+    } },
+  { id: 'inside', name: 'INSIDE JOB', who: 1, col: 0x43d16b, reward: 3000, at: corner(3, 6, 1), giver: 'Dex Okafor',
+    intro: '"Pacific Trust. My old firm guards it, I know their posts. Crack the vault, lose the heat, bring it home."',
+    start() { this.S = STORES.find(s => s.name === 'PACIFIC TRUST') || STORES.find(s => s.kind === 'bank'); if (this.S.state !== 'ready') resetStore(this.S); this.stage = 'rob'; },
+    update() {
+      const S = this.S;
+      if (this.stage === 'rob') { if (S.vault.taken) { this.stage = 'lose'; toast('Got it. Now shake the cops.', 2.5); } return { obj: `Rob the ${S.name} vault.`, target: { x: S.x, z: S.z0 - 4 }, mark: insideStore(S, pl()) ? null : { x: S.x, z: S.z0 - 4 } }; }
+      if (this.stage === 'lose') { if (G.stars === 0) { this.stage = 'home'; toast('Clean. Head to the safehouse.', 2.5); } return { obj: 'Lose the cops.', target: null }; }
+      if (G.stars > 0) return { obj: 'Lose the cops before going home!', target: null };
+      if (d2(focus(), P.safe) < 6) return pass(this, 'The crew eats tonight.');
+      return { obj: 'Get to the safehouse.', target: P.safe, mark: P.safe };
+    } },
+  { id: 'repo', name: 'REPO JOB', who: null, col: 0xffc83a, reward: 2000, at: corner(5, 5, 2), giver: 'Harbor Bay Auto Loans',
+    intro: '"A gold Vendetta, missed six payments. The owner will run. We don\'t need it back in one piece."',
+    start() {
+      const L = laneNear(this.at, 110, 160), c = this.car = reuseCar(trafficPool, 0xffc83a, false); c.pooled = 'job'; placeCar(c, L.m.x, L.m.z, L.m.yaw);
+      c.ai = 'traffic'; c.target = true; c.head.visible = true; c.from = L.n; c.to = L.nb; c.tg = lane(L.n, L.nb, false); c.toExit = true; c.panic = 0; c.blocked = 0; c.rev = 0; c.max = 31; c.acc = 14; c.hp = 160; this.t = 0;
+    },
+    update(dt) {
+      const c = this.car, f = focus(), d = d2(c, f); this.t += dt;
+      if (c.dead) { c.target = false; return pass(this, 'Repossessed. In a way.'); }
+      if (d < 45) c.panic = G.now + 30;   // spotted you: floors it
+      if (d > 300 || this.t > 180) { c.target = false; return fail('The Vendetta got away.'); }
+      return { obj: d < 45 ? `Wreck the gold Vendetta! (${Math.max(0, Math.round(c.hp))} hp)` : 'Find the gold Vendetta.', target: c };
+    },
+    cleanup() { if (this.car) { this.car.target = false; this.car.pooled = 'traffic'; } } },
+  { id: 'port', name: 'DOCK WAR', who: 1, col: 0xff3b4d, reward: 2500, at: { x: 56, z: -LAND - 6 }, giver: 'Dex Okafor',
+    intro: '"The Red Tide crew is moving guns through the port. Clear them out."',
+    start() { spawnGang([{ x: 75, z: -LAND - 25 }, { x: 110, z: -LAND - 36 }, { x: 140, z: -LAND - 25 }, { x: 165, z: -LAND - 47 }, { x: 120, z: -LAND - 58 }, { x: 190 + LD, z: -LAND - 30 }]); },
+    update() {
+      const left = gang.filter(o => o.active && o.alive).length;
+      if (!left) return pass(this, 'The docks are quiet again.');
+      const near = gang.filter(o => o.active && o.alive).sort((a, b) => d2(a, focus()) - d2(b, focus()))[0];
+      return { obj: `Take out the Red Tide crew (${6 - left}/6).`, target: near };
+    },
+    cleanup() { setTimeout(hideGang, 8000); } },
+];
+const jobMarkers = JOBS.map(J => { const m = marker(J.col); m.position.set(J.at.x, 0, J.at.z); return m; });
+let jobsDone = [];
+try { jobsDone = JSON.parse(localStorage.getItem('harborbay-jobs') || '[]'); } catch (e) {}
+function pass(J, line) {
+  const first = !jobsDone.includes(J.id), pay = first ? J.reward : Math.round(J.reward / 2);
+  if (first) jobsDone.push(J.id); try { localStorage.setItem('harborbay-jobs', JSON.stringify(jobsDone)); } catch (e) {}
+  money += pay; save(); title('MISSION PASSED', `${J.name} · +${fmt(pay)}`); toast(line, 3);
+  tone(523, 0.2, 'triangle', 0.15); tone(659, 0.2, 'triangle', 0.15, AC && AC.currentTime + 0.15); tone(784, 0.4, 'triangle', 0.15, AC && AC.currentTime + 0.3);
+  if (J.cleanup) J.cleanup(); G.job = null; G.mission = 'idle'; return { obj: '', target: null };
+}
+function fail(r) { failMission(r); return { obj: '', target: null }; }
+function jobsIdle() {
+  const p = pl(), show = G.mission === 'idle' && !G.respawn;
+  jobMarkers.forEach((m, k) => { m.visible = show; m.rotation.y += 0.016; });
+  if (!show || p.car) return;
+  for (const J of JOBS) if (d2(p, J.at) < 2.5) {
+    if (J.who !== null && pi !== J.who) { if (G.now > (G.mhint || 0)) { toast(`Switch to ${players[J.who].name} (SWAP / X) for this job.`); G.mhint = G.now + 4; } return; }
+    if (G.stars > 0) { if (G.now > (G.mhint || 0)) { toast('Lose the cops before starting a job.'); G.mhint = G.now + 4; } return; }
+    G.job = J; G.mission = J.id; J.start(); title(J.name, J.giver); toast(J.intro, 4.5); return;
+  }
+}
 
 // ---------- respawn ----------
 function down(t, spot, label) {
@@ -6141,7 +6293,7 @@ function down(t, spot, label) {
 // ---------- map drawing ----------
 // The city is painted once into a detailed top-down image. The minimap rotates and scrolls that
 // image around the player, who stays fixed in the centre, while the blips stay upright.
-const MAP = { x0: -LAND - 170, z0: -LAND - 140, x1: 330, z1: LAND + 170, ppm: 2.4 };
+const MAP = { x0: -LAND - 170, z0: -LAND - 140, x1: LAND + 95, z1: LAND + 170, ppm: 2.1 };
 let mapImg = null;
 function buildMapImage() {
   const W = Math.ceil((MAP.x1 - MAP.x0) * MAP.ppm), H = Math.ceil((MAP.z1 - MAP.z0) * MAP.ppm), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -6154,15 +6306,15 @@ function buildMapImage() {
   rect(-LAND - 150, -LAND, -LAND, LAND + 150, '#3d5743');                 // marsh
   rect(-LAND, LAND, LAND, LAND + 150, '#4b4a55');                          // airport apron
   for (let z = LAND + 30; z < LAND + 140; z += 40) rect(-LAND + 20, z, LAND - 20, z + 18, '#5d5c68');
-  rect(40, -330, LAND, -LAND, '#6f6f7a');                                  // port
-  rect(LAND, -LAND, 262, LAND, '#e9cf98');                                 // beach
+  rect(40, -LAND - 95, LAND, -LAND, '#6f6f7a');                                  // port
+  rect(LAND, -LAND, LAND + 27, LAND, '#e9cf98');                                 // beach
   // roads: the whole land square, with lane markings, then city blocks on top
   rect(-LAND, -LAND, LAND, LAND, '#7d7a86');
   g.setLineDash([3 * k, 3 * k]); g.strokeStyle = '#e8c650'; g.lineWidth = 0.35 * k;
   for (let n = 0; n < N; n++) { const c = O + n * C; g.beginPath(); g.moveTo(X(-LAND), Y(c)); g.lineTo(X(LAND), Y(c)); g.moveTo(X(c), Y(-LAND)); g.lineTo(X(c), Y(LAND)); g.stroke(); }
   g.setLineDash([]);
-  rect(210, -LAND, LAND, LAND, '#8f6a4b');                                 // boardwalk
-  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (let z = -LAND; z < LAND; z += 2.5) { g.beginPath(); g.moveTo(X(210), Y(z)); g.lineTo(X(LAND), Y(z)); g.stroke(); }
+  rect(LAND - 25, -LAND, LAND, LAND, '#8f6a4b');                                 // boardwalk
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (let z = -LAND; z < LAND; z += 2.5) { g.beginPath(); g.moveTo(X(LAND - 25), Y(z)); g.lineTo(X(LAND), Y(z)); g.stroke(); }
   const BLOCK = { park: '#4f8f4c', lot: '#3b3a46', cinema: '#4a3d4c', police: '#3c4766', hospital: '#55585f', safe: '#4d3c4a', hotel: '#4a4250', city: '#403e4b' };
   for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) {
     const { x, z } = bc(i, j), h = BS / 2, t = types[i][j];
@@ -6187,7 +6339,7 @@ function buildMapImage() {
   for (const c of containers) if (c[1] < 2) { g.fillStyle = '#' + new THREE.Color().setHex(c[3]).convertLinearToSRGB().getHexString(); g.fillRect(X(c[0] - 6), Y(c[2] + 1.3), 12 * k, 2.6 * k); }
   // district labels
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${9 * k}px Outfit, sans-serif`; g.fillStyle = 'rgba(255,255,255,.55)';
-  for (const [t, x, z, r] of [['SUNSET BEACH', 248, 120, 1]]) { g.save(); g.translate(X(x), Y(z)); g.scale(-1, 1); g.rotate(r * Math.PI / 2); g.fillText(t, 0, 0); g.restore(); }
+  for (const [t, x, z, r] of [['SUNSET BEACH', LAND + 13, 120, 1]]) { g.save(); g.translate(X(x), Y(z)); g.scale(-1, 1); g.rotate(r * Math.PI / 2); g.fillText(t, 0, 0); g.restore(); }
   return cv;
 }
 // upright icon glyphs for landmarks
@@ -6221,6 +6373,7 @@ function drawMap(cv, cx, cz, mpp, route, big) {
   const dot = (x, z, col, r, clampIt) => { let [a, b] = S(x, z); if (clampIt) [a, b] = edge(a, b, r); g.fillStyle = '#0b0a12'; g.beginPath(); g.arc(a, b, r + 2.5, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(a, b, r, 0, TAU); g.fill(); };
   for (const l of LANDMARKS) { const [a, b] = S(l.x, l.z); if (big || Math.hypot(a - W / 2, b - H / 2) < R0) glyph(g, l.kind, a, b, big ? 11 : 13); }
   if (startMarker.visible) dot(P.missionStart.x, P.missionStart.z, '#ff2e99', big ? 12 : 13, true);
+  if (G.mission === 'idle') JOBS.forEach(J => dot(J.at.x, J.at.z, '#' + new THREE.Color(J.col).getHexString(), big ? 10 : 9, false));
   const tgt = gpsTarget(); if (tgt) dot(tgt.x, tgt.z, '#ffd040', big ? 10 : 12, true);
   for (const c of cops()) dot(c.x, c.z, (G.rt * 3 % 1) > 0.5 ? '#f22' : '#26f', big ? 6 : 8, !big);
   if (heli.active) dot(heli.x, heli.z, '#f22', 9, true);
@@ -6246,14 +6399,14 @@ function gpsTarget() {
   if (startMarker.visible) return P.missionStart;
   return null;
 }
-const bigmap = $('bigmap'), BIG = { cx: 20, cz: -40, mpp: 820 / 800 };
+const bigmap = $('bigmap'), BIG = { cx: 20, cz: -40, mpp: (2 * LAND + 230) / 800 };
 bigmap.addEventListener('pointerdown', e => {
   const r = bigmap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 800, y = (e.clientY - r.top) / r.height * 800;
   G.waypoint = { x: BIG.cx - (x - 400) * BIG.mpp, z: BIG.cz - (y - 400) * BIG.mpp }; drawPause(); toast('Waypoint set.', 1.2);
 });
 function drawPause() {
   drawMap(bigmap, BIG.cx, BIG.cz, BIG.mpp, null, true);
-  $('pstats').textContent = `Money $${money.toLocaleString()} · Sun Tokens ${got.length}/12 · Hot Cargo ${missionDone ? 'passed' : 'not yet passed'}`;
+  $('pstats').textContent = `Money $${money.toLocaleString()} · Sun Tokens ${got.length}/12 · Missions ${(missionDone ? 1 : 0) + jobsDone.length}/${JOBS.length + 1}`;
 }
 function setPause(on) {
   G.paused = on; $('pause').classList.toggle('show', on); if (on) drawPause();
@@ -6265,7 +6418,7 @@ $('clearwp').onclick = () => { G.waypoint = null; drawPause(); };
 $('replay').onclick = () => { missionDone = false; failMission('Restarted.'); G.mission = 'idle'; G.waypoint = null; setPause(false); toast('Head to the pink marker as Marisol.'); };
 $('gfx').textContent = 'Graphics: ' + (ULTRA ? 'Ultra' : 'Fast');
 $('gfx').onclick = () => { try { localStorage.setItem('harborbay-gfx', ULTRA ? 'fast' : 'ultra'); } catch (e) {} location.reload(); };
-$('reset').onclick = () => { money = 750; missionDone = false; got = []; tokens.forEach(t => t.visible = true); save(); drawPause(); toast('Progress reset.'); };
+$('reset').onclick = () => { money = 750; missionDone = false; got = []; jobsDone = []; try { localStorage.setItem('harborbay-jobs', '[]'); } catch (e) {} tokens.forEach(t => t.visible = true); save(); drawPause(); toast('Progress reset.'); };
 $('play').onclick = () => { initAudio(); $('start').classList.remove('show'); G.paused = false; if (AC) AC.resume(); toast('Welcome to Harbor Bay. Follow the GPS to the pink marker.', 4); };
 $('status').textContent = 'City ready. Press Play.';
 
@@ -6485,7 +6638,7 @@ shadowize(scene);
 for (const q of peds) q.x = q.z = 0;
 managePeds();
 for (let k = 0; k < 6; k++) manageTraffic();
-window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, STORES, guards, officers, heli, setStars, los, get loot() { return G.loot || 0; }, animPerson, personDown, makePerson, pedLook, scene, setWeapon, WEAPONS, shoot };
+window.HB = { G, players, peds, P, camera, get gt() { return gt; }, cars, enterCar, placeCar, clearWanted, JOBS, gang, get job() { return G.job; }, STORES, guards, officers, heli, setStars, los, get loot() { return G.loot || 0; }, animPerson, personDown, makePerson, pedLook, scene, setWeapon, WEAPONS, shoot };
 requestAnimationFrame(frame);
 }
 // load the car and people models first, then start; fall back to code-built ones if they fail
